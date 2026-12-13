@@ -22,6 +22,33 @@ const parseSeason = (season) => season === 'Зимние' ? 'w' : 's';
 const parseSpikes = (spikes) => spikes === 'Да';
 const parseRunflat = (value) => String(value ?? '').trim().toUpperCase().includes('ДА');
 
+/** Маркировка XL в индексе Вершины не входит в load/speed для каталога. */
+const stripVershinaIndexMarking = (value) => {
+  if (value == null || value === '') return '';
+  return String(value)
+    .replace(/\bXL\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+const speedLetterFromVershina = (speedRaw) => {
+  const folded = stripVershinaIndexMarking(speedRaw);
+  if (!folded) return '';
+  const letter = folded.match(/[A-Za-z]/)?.[0];
+  return letter ? letter.toUpperCase() : '';
+};
+
+/** Черновик индекса в title: load_speed_index или load_index + speed_index. */
+const vershinaTyreLoadSpeedSuffix = (tyre) => {
+  const fromCombined = stripVershinaIndexMarking(tyre?.load_speed_index);
+  if (fromCombined) return fromCombined;
+
+  const load = stripVershinaIndexMarking(tyre?.load_index);
+  const speed = speedLetterFromVershina(tyre?.speed_index);
+  if (!load && !speed) return '';
+  return `${load}${speed}`.trim();
+};
+
 export const transformTyres = (rawData, storeId) => {
   const tyresArray = rawData.data.tyres;
   if (!tyresArray || !Array.isArray(tyresArray)) {
@@ -38,7 +65,7 @@ export const transformTyres = (rawData, storeId) => {
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.price_opt, margin);
     const rim = parseDiameter(tyre.diameter, tyre.commercial);
-    const newTitle = `${joinBrandAndModel(normalizedBrand, model)} ${tyre.load_speed_index}`.replace(/\s+/g, ' ').trim();
+    const newTitle = `${joinBrandAndModel(normalizedBrand, model)} ${vershinaTyreLoadSpeedSuffix(tyre)}`.replace(/\s+/g, ' ').trim();
     const sizeTitle = `${tyre.width}/${tyre.height}${rim}`; 
     return {
       id: `vershina_${tyre.cae}`,

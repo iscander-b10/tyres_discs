@@ -102,7 +102,7 @@ src/index.js
 12. **Общий UI** — карточки, модальные окна, цена, количество, пагинация, shell и тема.
 13. **Тесты и эксплуатация** — Jest, Testing Library, fake-indexeddb, cloud tests и диагностика.
 
-Обычный браузерный runtime не опрашивает пять API поставщиков: он читает готовый snapshot. `src/services/suppliers/supplierOrchestrator.js` — сохранённый frontend/manual путь, который не входит в текущую основную цепочку.
+Обычный браузерный runtime не опрашивает пять API поставщиков: он читает готовый snapshot. Файла `src/services/suppliers/supplierOrchestrator.js` в репозитории нет.
 
 ## 5. Планируемое дерево страниц
 
@@ -396,22 +396,20 @@ P1:
 1. README упоминает `yandex/saas-api/`, которого нет в рабочем дереве.
 2. README почти не описывает auth, workspace, cart и reconciliation.
 3. `src/services/indexedDBService.js` — facade/re-export, а не основная реализация хранилища.
-4. Supplier-документация содержит следы прежнего ручного frontend-пути.
-5. `supplierOrchestrator` существует, но не входит в основной runtime.
-6. Метрики frontend supplier load остаются без текущих UI-потребителей.
-7. Текст ошибки showcase может предлагать повторную ручную загрузку, хотя основной поток автоматический.
-8. README может создать впечатление, что браузер загружает данные пяти поставщиков.
-9. Примеры bucket в документации и gateway config требуют дополнительной проверки согласованности.
-10. README не объясняет multi-store и store mapping.
-11. Проверки frontend выполняются позже cloud slots; это почти не объяснено.
-12. URL `/wheels` и domain-категория `discs` используют разные термины.
-13. Локальная версия каталога и metadata IndexedDB имеют разные роли.
-14. Legacy save API остаётся публичным, но не является основным production-путём.
-15. `catalogRevalidation.test.js` проверяет локально объявленный алгоритм.
-16. Нет прямых fixture/golden tests transformers.
-17. У `supplier-proxy` нет unit tests.
-18. Тесты `yandex/catalog-sync` не входят в корневой frontend workflow.
-19. Сохраняются deprecated routing helpers.
+4. Метрики frontend supplier load остаются без текущих UI-потребителей.
+5. Текст ошибки showcase может предлагать повторную ручную загрузку, хотя основной поток автоматический.
+6. README может создать впечатление, что браузер загружает данные пяти поставщиков.
+7. Примеры bucket в документации и gateway config требуют дополнительной проверки согласованности.
+8. README не объясняет multi-store и store mapping.
+9. Проверки frontend выполняются позже cloud slots; это почти не объяснено.
+10. URL `/wheels` и domain-категория `discs` используют разные термины.
+11. Локальная версия каталога и metadata IndexedDB имеют разные роли.
+12. Legacy save API остаётся публичным, но не является основным production-путём.
+13. `catalogRevalidation.test.js` проверяет локально объявленный алгоритм.
+14. Нет прямых fixture/golden tests transformers.
+15. У `supplier-proxy` нет unit tests.
+16. Тесты `yandex/catalog-sync` не входят в корневой frontend workflow.
+17. Сохраняются deprecated routing helpers.
 
 Противоречие не означает автоматическую ошибку приложения. Его нужно объяснить и, при необходимости, вынести в отдельную задачу вне документационного этапа.
 

@@ -62,11 +62,11 @@ Setup: `src/setupTests.js`. CI: `.github/workflows/test.yml`.
 
 ---
 
-## Catalog domain (13 файлов)
+## Catalog domain (15 файлов)
 
 | Группа | Файлы | Фокус |
 | --- | --- | --- |
-| search | `searchFormFilters.test.js`, `searchFormCascade.test.js` | form → filters; skip/debounce/spinner; invalidate reset; settle skip if unmounted; search timeout |
+| search | `searchFormFilters.test.js`, `searchFormCascade.test.js`, `tyreProductGroup.test.js` | form → filters; skip/debounce/spinner; invalidate reset; settle skip if unmounted; search timeout; отпечаток и группы шин |
 | core | `isIkonBrand`, `resolveCatalogModel`, `mergePreferred*` | pure domain |
 | showcase | `getCatalogShowcase`, `buildTire/Disc`, `scoring`, `showcaseSeed`, `ikonSeasonHits`, `preferredCandidates` | vitrine algorithms |
 | misc | `catalogRevalidation.test.js` | **test-local algorithm copy** — не production contract |
@@ -128,6 +128,8 @@ Setup: `src/setupTests.js`. CI: `.github/workflows/test.yml`.
 | `dataTransformers.test.js` | getMargin 15/23/18, discMargin 20 → 1200, изоляция второго storeId, нет `* 1.2` в transformDiscs |
 | `suppliers/shared/brandCanonical.test.js` | `resolveCanonicalBrand`, display в getMargin 15/23/18, неизвестные бренды, нет локального `normalizeBrand` |
 | `suppliers/shared/modelCanonical.test.js` | Ikon: алиасы моделей, Eco C3 vs (2023-2024), transformers пишут display |
+| `suppliers/shared/finalizeTyreIdentity.test.js` | идемпотентная запись имени шины: Ikon Character Eco 88H, Nordman SX3 отдельно |
+| `suppliers/shared/runflatFromSupplierText.test.js` | Run Flat / RF в прайсе ШинаСу и Семисотнов; FR (фрикционная) не runflat |
 
 **Страницы:** [IndexedDB](/05-catalog-storage/indexeddb-schema), [Autosync](/06-catalog-sync/frontend-autosync), [Locks](/06-catalog-sync/locks-and-channels).
 
@@ -144,6 +146,8 @@ Setup: `src/setupTests.js`. CI: `.github/workflows/test.yml`.
 ## Yandex Cloud (1 файл)
 
 `snapshotCommands.test.js` — `replace` / `keepPrevious` / `purge` rules.
+
+`loadAll.test.js` — `loadSupplierData` отдаёт шины после `finalizeTyreIdentity`, диски не трогает.
 
 ::: warning Пробел покрытия
 - `supplier-proxy` — без unit tests

@@ -155,7 +155,7 @@ sequenceDiagram
 
 | Путь | Статус | Комментарий |
 | --- | --- | --- |
-| `supplierOrchestrator` в браузере | Unused в runtime UI | Не документировать как текущий способ заполнения каталога |
+| Прямая загрузка прайсов в браузере | Кода нет | `supplierOrchestrator.js` и `request.js` удалены |
 | Dev `/api/*` через `setupProxy.js` | Только local `npm start` | Не путать с production `/v2` |
 | Прямое чтение meta/snapshot через CF handler | Fallback в коде | Основной путь в `apigw.yaml` — Gateway → Object Storage |
 

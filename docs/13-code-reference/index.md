@@ -79,7 +79,7 @@ flowchart TB
 | --- | --- | --- |
 | `catalogSyncService`, `catalogIdbSession` | **active** | Production-путь каталога |
 | `DemoCatalogHost`, `loadFrozenDemoCatalog` | **active** | `/demo*` frozen snapshot, без live autosync |
-| `supplierOrchestrator`, `fetchSupplier` (browser load) | **legacy / dev** | Не основной runtime; см. [адаптеры](/07-suppliers/supplier-adapters) |
+| `fetchSupplier.js` / `resolvePhotoUrl` | **active для фото** | Каталог не собирает; см. [адаптеры](/07-suppliers/supplier-adapters) |
 | `indexedDBService.js` | **facade** | Re-export; реализация в `catalogIdb/` |
 | `saveTires`, `replaceTiresForSupplier` | **legacy API** | Публичны, но snapshot — основной writer |
 

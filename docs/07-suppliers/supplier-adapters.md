@@ -25,30 +25,20 @@ Timer / ручной invoke
 Cloud Function обращается к полным upstream URL напрямую. CORS-прокси ей не
 нужен: CORS ограничивает браузер, а не серверный `fetch`.
 
-### LEGACY / unused: браузерный `supplierOrchestrator`
+### Браузерный сбор прайсов удалён
 
-`src/services/suppliers/supplierOrchestrator.js` и соседние `request.js` —
-сохранённый браузерный/manual вариант. По текущему графу импортов runtime UI его
-не вызывает. Он **не является** способом наполнения production-каталога.
-
-Legacy-оркестратор умеет:
-
-- при CORS-прокси загружать поставщиков и их части последовательно;
-- без прокси параллельно загружать шины и диски одного поставщика и допускать
-  частичный результат;
-- добавлять к ошибке `supplierLabel` и `failedParts`.
-
-Эта логика отличается от active cloud-пути: облачный адаптер считает ошибку
-любой части ошибкой всего поставщика и затем сохраняет его предыдущее состояние
-на этапе сборки snapshot.
+Файлов `src/services/suppliers/supplierOrchestrator.js`, `*/index.js` и
+`*/request.js` в репозитории нет. Браузер каталог не собирает: он читает
+готовый snapshot. Ошибка любой части поставщика в облаке отклоняет всего
+поставщика; предыдущее состояние сохраняет сборка snapshot.
 
 ### HELPERS
 
 - `yandex/catalog-sync/src/suppliers/fetch.js` — timeout, HTTP и разбор формата;
 - `yandex/catalog-sync/src/suppliers/transforms.js` — только реэкспорт общих
   transformers из `src/services/suppliers/*/transformers.js`;
-- `src/services/suppliers/shared/fetchXmlJson.js`,
-  `src/utils/fetchSupplier.js` — браузерные helpers legacy-пути;
+- `src/utils/fetchSupplier.js` — `resolvePhotoUrl` для карточки, модалки и
+  корзины. Каталог через этот файл не собирается;
 - `yandex/supplier-proxy` — вспомогательная инфраструктура для
   legacy/browser-запросов и проксирования изображений. Это **не** production-путь
   облачного `catalog-sync` к поставщикам.
@@ -65,7 +55,8 @@ flowchart LR
     A --> S5[vershina]
     S1 & S2 & S3 & S4 & S5 --> F[fetch JSON / XML / XLSX]
     F --> T[общие transformTyres / transformDiscs]
-    T --> O["{ key, label, tyres, discs }"]
+    T --> Fin[finalizeTyreIdentity только шины]
+    Fin --> O["{ key, label, tyres, discs }"]
 ```
 
 Поставщики обрабатываются **последовательно** в фиксированном порядке:
@@ -113,8 +104,9 @@ async function loadSupplierData(key: string, storeId?: string): Promise<{
 1. Найти описание поставщика; неизвестный ключ приводит к `Error`.
 2. Дождаться всех raw-ответов, предусмотренных данным адаптером.
 3. Синхронно вызвать transformers шин и дисков, передав `storeId` для маржи.
-4. Если transformer вернул не массив, подставить `[]`.
-5. Вернуть ключ, label и обе категории.
+4. Шины прогнать через `finalizeTyreIdentity`. Диски не прогонять.
+5. Если категория вернулась не массивом, подставить `[]`.
+6. Вернуть ключ, label и обе категории.
 
 **Side effects и границы commit.** Сетевые GET-запросы — side effect. Записей в
 Object Storage/IndexedDB и транзакций здесь нет. Нормализация выполняется в
@@ -227,8 +219,9 @@ Promise<Array<
 
 ## Что подтверждают тесты
 
-Прямых unit-тестов `loadAll.js`, сетевых helpers и supplier transformers в
-репозитории нет. Не следует приписывать им покрытие, которого нет.
+`yandex/catalog-sync/src/loadAll.test.js` проверяет, что `loadSupplierData`
+отдаёт шины уже после `finalizeTyreIdentity` и не прогоняет диски. Сетевые
+helpers и supplier transformers отдельных golden-тестов не имеют.
 
 Косвенно поведение результата закреплено:
 

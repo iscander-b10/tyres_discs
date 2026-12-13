@@ -58,7 +58,7 @@ flowchart TD
 | 6 | Sync при старте | Проверка meta после готовности workspace | `CatalogSyncHost`, `checkAndSyncCatalog` | [Autosync](/06-catalog-sync/frontend-autosync) |
 | 7 | Sync по расписанию / visibility / online | Дополнительные триггеры проверки версии | `CatalogSyncHost` | [Autosync](/06-catalog-sync/frontend-autosync) |
 | 8 | Несколько вкладок sync | Один writer через Web Locks + notify | `catalogSyncLock`, `catalogSyncChannel` | [Locks и channels](/06-catalog-sync/locks-and-channels) |
-| 9 | Поиск шин | Form → filters → IDB → карточки | `TiresSearchParameters`, `searchFormFilters` | [Поиск](/08-search-showcase/tire-and-disc-search) |
+| 9 | Поиск шин | Form → filters → IDB → группы → карточки | `TiresSearchParameters`, `searchFormFilters`, `tyreProductGroup` | [Поиск](/08-search-showcase/tire-and-disc-search) |
 | 10 | Поиск дисков | Route `/wheels`, domain `discs` | `DiscsSearchParameters` | [Поиск](/08-search-showcase/tire-and-disc-search), [Dual-mount](/03-routing-shell/dual-mount-catalog) |
 | 11 | Пустой результат / ошибка / stale | Сохранение предыдущего UI при гонке | race refs в SearchParameters | [Async race guards](/08-search-showcase/async-race-guards) |
 | 12 | Showcase до поиска | Автовитрина по snapshot version | `getCatalogShowcase`, `CatalogShowcase` | [Showcase](/08-search-showcase/showcase-selection) |

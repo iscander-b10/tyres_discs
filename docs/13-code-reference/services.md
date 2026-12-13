@@ -137,21 +137,17 @@ Re-export schema, filters, validation + **default** `catalogIdbSession`.
 
 ---
 
-## 3. Suppliers — `src/services/suppliers/` (legacy browser path)
+## 3. Suppliers — `src/services/suppliers/`
 
-::: warning Legacy
-`supplierOrchestrator.loadAllSuppliersData` — сохранённый ручной путь. Production браузер читает snapshot из Object Storage.
-:::
+Браузер эти модули для сборки каталога не вызывает. Загрузка пяти прайсов — `yandex/catalog-sync/src/suppliers/loadAll.js`. В `src/services/suppliers/` нет `supplierOrchestrator.js`, `index.js` и `request.js`.
 
 | Модуль | Export | Назначение |
 | --- | --- | --- |
-| `supplierOrchestrator.js` | `loadSupplierData`, `loadAllSuppliersData` | Параллельная загрузка 5 поставщиков |
-| `*/index.js` ×5 | default adapter | `{ label, loadTyres, loadDiscs }` |
-| `*/request.js` | `request*Tyres/Discs` | HTTP через proxy |
-| `*/transformers.js` | `transformTyres/Discs` | Raw → unified model |
-| `shared/fetchXmlJson.js` | `fetchXmlJson` | XML parse helper |
+| `*/transformers.js` | `transformTyres/Discs` | Raw → unified model. Cloud `transforms.js` их реэкспортирует |
 | `shared/brandCanonical.js` | `resolveCanonicalBrand`, `collectUnknownBrands`, `BRAND_CANON` | Канон бренда для `item.brand` и `getMargin` |
-| `shared/modelCanonical.js` | `resolveCanonicalTyreModel`, `collectUnknownTyreModels`, `IKON_TYRE_MODELS` | Канон `item.model` шин (бренд Ikon) |
+| `shared/modelCanonical.js` | `resolveCanonicalTyreModel`, `collectUnknownTyreModels`, `IKON_SUMMER_TYRE_MODELS`, `IKON_WINTER_TYRE_MODELS` | Канон `item.model` шин (бренд Ikon, сезон s/w) |
+| `shared/finalizeTyreIdentity.js` | `finalizeTyreIdentity` | Единственная запись `brand`, `model`, `title`, `loadIndex`, `speedIndex` шины. Вызов: `loadSupplierData` и `normalizeTire` |
+| `shared/runflatFromSupplierText.js` | `runflatFromShinaSuTyreRow`, `runflatFromSemisotnovTyreRow` | `runflat` в объекте шины из текстов прайса (ШинаСу, Семисотнов) |
 | `shared/deriveModel.js` | `deriveModelFromTitle`, … | Title parsing |
 
 **Cloud reuse:** `yandex/catalog-sync/src/suppliers/transforms.js` re-export тех же transformers.

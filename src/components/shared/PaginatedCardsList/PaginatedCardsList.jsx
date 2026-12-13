@@ -108,6 +108,10 @@ const persistItemsPerPage = (value) => {
 };
 
 const getSortablePrice = (item) => {
+  if (item != null && Object.prototype.hasOwnProperty.call(item, 'sortPrice')) {
+    const grouped = item.sortPrice;
+    return typeof grouped === 'number' && Number.isFinite(grouped) ? grouped : null;
+  }
   const raw = item?.sellingPrice ?? item?.price ?? item?.cost ?? null;
   const num = typeof raw === 'number' ? raw : raw != null ? Number(String(raw).replace(',', '.')) : NaN;
   return Number.isFinite(num) ? num : null;
@@ -117,8 +121,11 @@ const getSortableText = (item) => String(item?.title ?? item?.brand ?? '').toLoc
 
 const matchesTitleSearch = (item, normalizedQuery) => {
   if (!normalizedQuery) return true;
-  const title = String(item?.title ?? '').toLowerCase();
-  return title.includes(normalizedQuery);
+  const titles = [item?.title];
+  if (Array.isArray(item?.offers)) {
+    for (const offer of item.offers) titles.push(offer?.title);
+  }
+  return titles.some((title) => String(title ?? '').toLowerCase().includes(normalizedQuery));
 };
 
 const LIST_EMPTY_DESCRIPTION =

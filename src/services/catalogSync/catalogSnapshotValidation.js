@@ -4,6 +4,7 @@
  */
 
 import { canBeStoredInIndexedDB } from '../catalogIdb/catalogItemValidation';
+import { finalizeTyreIdentity } from '../suppliers/shared/finalizeTyreIdentity';
 
 export { canBeStoredInIndexedDB };
 
@@ -475,7 +476,7 @@ export function normalizeTire(item, path, collector) {
     collector
   );
 
-  return {
+  return finalizeTyreIdentity({
     ...item,
     width,
     profile,
@@ -483,7 +484,7 @@ export function normalizeTire(item, path, collector) {
     season,
     spikes,
     runflat,
-  };
+  });
 }
 
 function normalizeOptionalNumericField(value, path, field, collector) {

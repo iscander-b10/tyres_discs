@@ -62,7 +62,7 @@
 
 | Модуль | Exports | Назначение |
 | --- | --- | --- |
-| `loadAll.js` | `loadAllSuppliersData(storeId)`, `SUPPLIER_LOAD_ORDER` | Sequential upstream fetch + store-aware transform |
+| `loadAll.js` | `loadSupplierData`, `loadAllSuppliersData(storeId)`, `SUPPLIER_LOAD_ORDER` | Sequential upstream fetch + transform. Шины сразу после transform проходят `finalizeTyreIdentity`, диски нет |
 | `fetch.js` | `fetchJson`, `fetchXmlJson`, `fetchExcelRows` | HTTP helpers |
 | `transforms.js` | re-export frontend transformers | Shared normalization |
 

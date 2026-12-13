@@ -2,6 +2,7 @@ import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTrans
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { normalizeModelText } from '../shared/deriveModel';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
+import { runflatFromShinaSuTyreRow } from '../shared/runflatFromSupplierText';
 
 const parsePrice = (priceStr) => {
   return parseInt(priceStr.split('.')[0], 10);
@@ -91,6 +92,7 @@ export const transformTyres = (rawData, storeId) => {
       amount,
       photoUrl,
       spikes,
+      runflat: runflatFromShinaSuTyreRow(tyre),
       supplier: 'ШинаСу',
     };
   });

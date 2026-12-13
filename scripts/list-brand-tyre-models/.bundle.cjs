@@ -36862,8 +36862,8 @@ var BRAND_CANON = [
   { key: "viatti", display: "Viatti", aliases: [] },
   { key: "tunga", display: "Tunga", aliases: [] },
   { key: "cordiant", display: "Cordiant", aliases: [] },
-  { key: "belshina", display: "\u0411\u0435\u043B\u0448\u0438\u043D\u0430", aliases: ["\u0411\u0415\u041B\u0428\u0418\u041D\u0410"] },
-  { key: "voltyre", display: "\u0412\u043E\u043B\u0442\u0430\u0438\u0440", aliases: [] },
+  { key: "belshina", display: "Belshina", aliases: ["\u0411\u0415\u041B\u0428\u0418\u041D\u0410"] },
+  { key: "voltyre", display: "Voltyre", aliases: ["\u0412\u043E\u043B\u0442\u0430\u0438\u0440"] },
   { key: "altaishina", display: "\u0410\u043B\u0442\u0430\u0439\u0448\u0438\u043D\u0430", aliases: ["\u0410\u0428\u041A", "\u0410\u043B\u0442\u0430\u0439"] },
   { key: "kirovskiy shz", display: "\u041A\u0438\u0440\u043E\u0432\u0441\u043A\u0438\u0439 \u0428\u0417", aliases: [] },
   { key: "rosava", display: "Rosava", aliases: [] },
@@ -36990,6 +36990,145 @@ var joinBrandAndModel = (brand, model) => {
   return `${brandStr} ${modelStr}`;
 };
 
+// src/services/suppliers/shared/modelCanonical.js
+var collapseSpaces2 = (value) => value.trim().replace(/\s+/g, " ");
+var emptyModel = () => ({ key: null, display: null, known: false });
+var IKON_TYRE_MODELS = [
+  { key: "autograph aqua 3", display: "Autograph Aqua 3", aliases: [] },
+  { key: "autograph aqua 3 suv", display: "Autograph Aqua 3 SUV", aliases: [] },
+  {
+    key: "autograph eco 3",
+    display: "Autograph Eco 3",
+    aliases: ["Tyres Autograph Eco 3"]
+  },
+  { key: "autograph eco c3", display: "Autograph Eco C3", aliases: [] },
+  {
+    key: "autograph eco c3 (2023-2024)",
+    display: "Autograph Eco C3 (2023-2024)",
+    aliases: []
+  },
+  { key: "autograph eco c4", display: "Autograph Eco C4", aliases: [] },
+  {
+    key: "autograph ultra 2",
+    display: "Autograph Ultra 2",
+    aliases: ["Tyres Autograph Ultra 2"]
+  },
+  {
+    key: "autograph ultra 2 suv",
+    display: "Autograph Ultra 2 SUV",
+    aliases: ["Tyres Autograph Ultra 2 SUV"]
+  },
+  { key: "autograph ultra 5", display: "Autograph Ultra 5", aliases: [] },
+  { key: "autograph ultra 5 suv", display: "Autograph Ultra 5 SUV", aliases: [] },
+  {
+    key: "character aqua suv",
+    display: "Character Aqua SUV",
+    aliases: [
+      "Character Aqua SUV (Nordman S2 SUV)",
+      "Tyres Character Aqua SUV"
+    ]
+  },
+  {
+    key: "character eco",
+    display: "Character Eco",
+    aliases: ["Character Eco (Nordman SX3)", "Tyres Character Eco"]
+  },
+  {
+    key: "character eco c2",
+    display: "Character Eco C2",
+    aliases: ["Tyres Character Eco C2"]
+  },
+  {
+    key: "character ultra",
+    display: "Character Ultra",
+    aliases: ["Character Ultra (Nordman SZ2)", "Tyres Character Ultra"]
+  },
+  { key: "character ultra 2", display: "Character Ultra 2", aliases: [] },
+  { key: "character ultra 2 suv", display: "Character Ultra 2 SUV", aliases: [] },
+  {
+    key: "magnetar a/t",
+    display: "Magnetar A/T",
+    aliases: ["Magnetar AT", "Magnetar A/t Lt"]
+  },
+  {
+    key: "nordman s2 suv",
+    display: "Nordman S2 SUV",
+    aliases: [
+      "Nordman S2 SUV (Character Aqua SUV)",
+      "Tyres Nordman S2 SUV",
+      "Nordman S2 Suv 2024\u0433"
+    ]
+  },
+  { key: "nordman sc", display: "Nordman SC", aliases: [] },
+  {
+    key: "nordman sx3",
+    display: "Nordman SX3",
+    aliases: [
+      "Nordman SX3 (Character Eco)",
+      "Tyres Nordman SX3",
+      "Nordman Sx3 23-24\u0433"
+    ]
+  },
+  {
+    key: "nordman sz2",
+    display: "Nordman SZ2",
+    aliases: [
+      "Nordman SZ2 (Character Ultra)",
+      "Tyres Nordman SZ2",
+      "Nordman Sz2 23-24\u0433"
+    ]
+  }
+];
+function buildAliasIndex(entries) {
+  const index = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const tokens = [entry.display, ...entry.aliases];
+    for (const token of tokens) {
+      const folded = collapseSpaces2(String(token)).toLowerCase();
+      const prev = index.get(folded);
+      if (prev && prev.key !== entry.key) {
+        throw new Error(
+          `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
+        );
+      }
+      index.set(folded, entry);
+    }
+  }
+  return index;
+}
+var ikonTyreIndex = buildAliasIndex(IKON_TYRE_MODELS);
+function passthrough(rawModel) {
+  if (rawModel == null || rawModel === "") {
+    return emptyModel();
+  }
+  const trimmed = collapseSpaces2(String(rawModel));
+  if (!trimmed) {
+    return emptyModel();
+  }
+  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
+}
+function resolveCanonicalTyreModel(rawModel, { brand } = {}) {
+  if (rawModel == null || rawModel === "") {
+    return emptyModel();
+  }
+  if (typeof rawModel !== "string") {
+    return emptyModel();
+  }
+  const brandDisplay = brand != null ? collapseSpaces2(String(brand)) : "";
+  if (brandDisplay !== "Ikon") {
+    return passthrough(rawModel);
+  }
+  const trimmed = collapseSpaces2(rawModel);
+  if (!trimmed) {
+    return emptyModel();
+  }
+  const entry = ikonTyreIndex.get(trimmed.toLowerCase());
+  if (entry) {
+    return { key: entry.key, display: entry.display, known: true };
+  }
+  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
+}
+
 // src/services/suppliers/shinservice/transformers.js
 var transformTyres = (rawData, storeId) => {
   if (!rawData.tyre || !Array.isArray(rawData.tyre)) {
@@ -37001,8 +37140,11 @@ var transformTyres = (rawData, storeId) => {
     if (diameter.endsWith("c")) {
       diameter = diameter.slice(0, -1) + "C";
     }
-    const model = normalizeModelText(tyre.model);
     const brand = resolveCanonicalBrand(tyre.brand).display;
+    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+      brand,
+      season: tyre.season
+    }).display;
     const newTitle = `${brand ?? ""} ${model ?? ""} ${tyre.loadIndex}${tyre.speedIndex}`.replace(/\s+/g, " ").trim();
     const sizeTitle = `${tyre.width}/${tyre.profile}${diameter}`;
     const margin = getMargin(brand, storeId);
@@ -37185,7 +37327,11 @@ var transformTyres2 = (rawData, storeId) => {
     const nameStripped = stripTyreNoise(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
     const { indices, rest: nameWithoutIndices } = extractLoadSpeedFromTitle(nameStripped);
     const nameForModel = nameWithoutIndices;
-    const model = pickTyreModel(tyre.\u041C\u043E\u0434\u0435\u043B\u044C, nameForModel, normalizedBrand);
+    const season = parseSeason(tyre.\u041B\u0435\u0442\u043E);
+    const model = resolveCanonicalTyreModel(
+      pickTyreModel(tyre.\u041C\u043E\u0434\u0435\u043B\u044C, nameForModel, normalizedBrand),
+      { brand: normalizedBrand, season }
+    ).display;
     const title = buildTyreTitle(normalizedBrand, model, indices, keepYear);
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.\u0426\u0435\u043D\u0430, margin);
@@ -37197,7 +37343,7 @@ var transformTyres2 = (rawData, storeId) => {
       width,
       profile,
       diameter,
-      season: parseSeason(tyre.\u041B\u0435\u0442\u043E),
+      season,
       spikes: parseSpikes(tyre.\u0428\u0438\u043F\u044B),
       amount: tyre.\u041E\u0441\u0442\u0430\u0442\u043E\u043A,
       title,
@@ -37370,7 +37516,11 @@ var transformTyres3 = (rawData, storeId) => {
   }
   return rawData.tires.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
-    const model = normalizeModelText(tyre.model);
+    const season = parseSeason2(tyre.season);
+    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+      brand: normalizedBrand,
+      season
+    }).display;
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.price_krd, margin);
     const newTitle = `${joinBrandAndModel(normalizedBrand, model)} ${tyre.load_index}${tyre.speed_index}`.replace(/\s+/g, " ").trim();
@@ -37392,7 +37542,7 @@ var transformTyres3 = (rawData, storeId) => {
       width: tyre.width,
       profile: tyre.height,
       diameter: parseTyresDiameter,
-      season: parseSeason2(tyre.season),
+      season,
       spikes: parseSpikes2(tyre.thorn),
       amount: parseRestKrd(tyre.rest_krd),
       title: newTitle,
@@ -37474,8 +37624,11 @@ var transformTyres4 = (rawData, storeId) => {
   return tyresData.map((tyre) => {
     const code = String(tyre["\u041A\u043E\u0434"]).trim();
     const normalizedBrand = resolveCanonicalBrand(tyre["\u0411\u0440\u0435\u043D\u0434"]).display;
-    const model = normalizeModelText(tyre["\u041C\u043E\u0434\u0435\u043B\u044C"]);
     const season = parseSeason3(tyre["\u0421\u0435\u0437\u043E\u043D\u043D\u043E\u0441\u0442\u044C"]);
+    const model = resolveCanonicalTyreModel(normalizeModelText(tyre["\u041C\u043E\u0434\u0435\u043B\u044C"]), {
+      brand: normalizedBrand,
+      season
+    }).display;
     const loadIndex = parseIndexLoad(tyre["\u0418\u043D\u0434\u0435\u043A\u0441 \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0438"]).trim();
     const speedIndex = parseIndexSpeed(tyre["\u0418\u043D\u0434\u0435\u043A\u0441 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438"]).trim();
     const profile = tyre["\u0412\u044B\u0441\u043E\u0442\u0430"];
@@ -37609,7 +37762,11 @@ var transformTyres5 = (rawData, storeId) => {
   }
   return tyresArray.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
-    const model = normalizeModel(tyre.model);
+    const season = parseSeason4(tyre.season);
+    const model = resolveCanonicalTyreModel(normalizeModel(tyre.model), {
+      brand: normalizedBrand,
+      season
+    }).display;
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.price_opt, margin);
     const rim = parseDiameter2(tyre.diameter, tyre.commercial);
@@ -37623,7 +37780,7 @@ var transformTyres5 = (rawData, storeId) => {
       width: tyre.width,
       profile: tyre.height,
       diameter: rim,
-      season: parseSeason4(tyre.season),
+      season,
       spikes: parseSpikes4(tyre.thorn),
       amount: tyre.stock_krd_main + tyre.stock_stavropol,
       title: newTitle,

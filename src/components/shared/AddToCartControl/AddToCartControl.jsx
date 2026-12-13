@@ -21,6 +21,7 @@ function AddToCartControl({
   onGoToCart,
   className = '',
   block = true,
+  nameSuffix = '',
 }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -115,6 +116,7 @@ function AddToCartControl({
           type="default"
           onClick={handleGoToCart}
           block={block}
+          aria-label={nameSuffix ? `Перейти в корзину${nameSuffix}` : 'Перейти в корзину'}
         >
           Перейти в корзину
         </Button>
@@ -131,7 +133,11 @@ function AddToCartControl({
         disabled={!canAdd}
         block={block}
         onClick={handleAdd}
-        aria-label={canAdd ? 'Добавить в корзину' : 'Нет в наличии'}
+        aria-label={
+          nameSuffix
+            ? `${canAdd ? 'В корзину' : 'Нет в наличии'}${nameSuffix}`
+            : (canAdd ? 'Добавить в корзину' : 'Нет в наличии')
+        }
       >
         В корзину
       </Button>

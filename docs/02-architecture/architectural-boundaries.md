@@ -82,7 +82,7 @@ Cloud catalog-sync
 | --- | --- | --- |
 | **Active** | `CatalogSyncHost`, `catalogIdbSession`, auth/cart contexts | Основной runtime |
 | **Legacy, но живой** | Миграция старых ключей корзины/auth, закрытые Gateway-маршруты 403 | Нужны для совместимости |
-| **Unused в runtime UI** | `supplierOrchestrator.js` | Не считать текущим путём каталога |
+| **Удалено** | `supplierOrchestrator.js`, supplier `request.js` | Не описывать как сохранённый путь каталога |
 | **Active** | Demo `/demo*` + frozen snapshot | `DemoCatalogHost`, [ADR-009](/adr/009-demo-url-frozen-snapshot) |
 
 ## Client-only auth как граница
@@ -101,7 +101,7 @@ Cloud catalog-sync
 - `src/services/catalogIdb/catalogIdbSession.js`
 - `src/catalog/showcase/getCatalogShowcase.js`
 - `yandex/catalog-sync/src/suppliers/transforms.js`
-- `src/services/suppliers/supplierOrchestrator.js`
+- `yandex/catalog-sync/src/suppliers/loadAll.js`
 
 ## Фактическое поведение
 

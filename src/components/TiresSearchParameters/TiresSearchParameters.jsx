@@ -23,6 +23,7 @@ import {
 import { useAppShell } from '../../app/AppShellContext';
 import { scrollWindowToTop } from '../../utils/scrollWindowToTop';
 import { mapTireFormValuesToSearchFilters } from '../../catalog/search/searchFormFilters';
+import { groupTyreSearchItems } from '../../catalog/search/tyreProductGroup';
 import {
   SEARCH_FACET_DEBOUNCE_MS,
   TIRE_FACET_IRRELEVANT_FIELDS,
@@ -310,7 +311,9 @@ const TiresSearchParameters = memo(({ isActive = true }) => {
       if (!isCurrentRequest()) {
         return;
       }
-      setSearchResults(dbResults);
+      setSearchResults(
+        groupTyreSearchItems(dbResults, { supplier: searchParams.supplier })
+      );
       if (background) {
         setErrorSearch(null);
       }

@@ -80,9 +80,7 @@ upstream поставщиков
   → showcase/search/cart reconciliation
 ```
 
-Браузер не опрашивает пять поставщиков при каждом поиске. Сохранённый
-`supplierOrchestrator` относится к legacy/dev browser path и не подключён к
-основному runtime UI.
+Браузер не опрашивает пять поставщиков. Каталог приходит снимком из Object Storage.
 
 ## Что активно
 
@@ -94,7 +92,7 @@ upstream поставщиков
 | Local-first корзина | **Active** | `CartContext`, envelope v3 |
 | Client/manager mode | **Active** | `ModeToggle`, `AppShellContext` |
 | Cloud snapshot autosync | **Active при `REACT_APP_CATALOG_API_BASE` или fallback `REACT_APP_CORS_PROXY`** | `CatalogSyncHost` |
-| Прямой browser load поставщиков | **Legacy/dev** | `supplierOrchestrator`, нет runtime caller |
+| Прямой browser load поставщиков | **Кода нет** | `supplierOrchestrator.js` и `request.js` из дерева удалены |
 
 ## Что пока не является функцией продукта
 

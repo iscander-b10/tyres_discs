@@ -1,3 +1,4 @@
+import { finalizeTyreIdentity } from '../../../../src/services/suppliers/shared/finalizeTyreIdentity.js';
 import { envUrl, fetchExcelRows, fetchJson, fetchXmlJson } from './fetch.js';
 import {
   transformFourtochkiDiscs,
@@ -12,7 +13,7 @@ import {
   transformVershinaTyres,
 } from './transforms.js';
 
-/** Порядок как у фронтового supplierOrchestrator. */
+/** Порядок загрузки пяти поставщиков в облачном sync. */
 export const SUPPLIER_LOAD_ORDER = [
   'shinservice',
   'semisotnov',
@@ -126,7 +127,7 @@ export async function loadSupplierData(key, storeId) {
   return {
     key: supplier.key,
     label: supplier.label,
-    tyres: Array.isArray(tyres) ? tyres : [],
+    tyres: Array.isArray(tyres) ? tyres.map((item) => finalizeTyreIdentity(item)) : [],
     discs: Array.isArray(discs) ? discs : [],
   };
 }

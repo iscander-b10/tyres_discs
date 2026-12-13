@@ -46,9 +46,8 @@ flowchart LR
 | **ACTIVE** | `yandex/catalog-sync/src/**` | Получает raw-данные напрямую, строит и сохраняет snapshot |
 | **ACTIVE** | `yandex/supplier-proxy/apigw.yaml` | Отдаёт `meta.json` и `snapshot.json` напрямую из Object Storage |
 | **ACTIVE** | `CatalogSyncHost` → `catalogSyncService` → `CatalogIdbSession` | Проверяет версию, валидирует и применяет snapshot |
-| **ACTIVE helper** | `src/services/suppliers/*/transformers.js` | Единый источник нормализации и для cloud bundle, и для старого browser-кода |
+| **ACTIVE helper** | `src/services/suppliers/*/transformers.js` | Единый источник нормализации для cloud bundle |
 | **Вспомогательный** | `yandex/supplier-proxy/index.js` | CORS/SSRF-защищённый proxy для разрешённых upstream и изображений; cloud catalog-sync его не вызывает |
-| **Legacy/unused для заполнения каталога** | `src/services/suppliers/supplierOrchestrator.js` и request-модули | Старый browser-side сбор поставщиков; production UI не вызывает его |
 | **Compatibility** | legacy-массивы snapshot, старые базы `TireDatabase`/`DiscDatabase` | Принимаются или мигрируются ограниченно; не являются форматом нового production-потока |
 
 ## Сквозной алгоритм

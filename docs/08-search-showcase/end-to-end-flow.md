@@ -219,7 +219,7 @@ const dbResults = await withCatalogSearchTimeout(
   indexedDBService.searchTires(...)
 );
 if (!isCurrentRequest()) return; // stale — не трогаем UI
-setSearchResults(dbResults);
+setSearchResults(groupTyreSearchItems(dbResults, { supplier }));
 ```
 
 Кнопка «Сбросить фильтры» вызывает `invalidateCatalogSearchRequest` **синхронно
@@ -240,7 +240,7 @@ setSearchResults(dbResults);
 | --- | --- |
 | `null` | поиск ещё не выполнялся → показывается **витрина** |
 | `[]` | поиск выполнен, ничего не найдено → **CatalogSearchEmptyHint** |
-| `[...items]` | результаты → **PaginatedCardsList** |
+| `[...items]` | результаты → **PaginatedCardsList**. У шин это группы `groupTyreSearchItems`, не сырые строки IDB. У дисков — по-прежнему одна строка на карточку |
 
 **Ошибка:** `errorSearch` (string) → `PaginatedCardsList` рендерит `Alert type="error"`.
 
@@ -283,9 +283,9 @@ sequenceDiagram
 
 **Поиск (PaginatedCardsList):** сортировка **не** в IDB. После получения массива пользователь выбирает режим:
 
-- `default` — порядок IDB (как вернул cursor)
-- `priceAsc` / `priceDesc` — по `sellingPrice ?? price ?? cost`
-- `alphabetAsc` / `alphabetDesc` — по `title` (locale `ru`)
+- `default` — порядок массива, который пришёл в список. У шин это порядок групп (первое появление в выдаче IDB)
+- `priceAsc` / `priceDesc` — у дисков по `sellingPrice ?? price ?? cost`. У групп шин поле `sortPrice`: минимальная розница среди предложений в наличии, иначе минимальная розница
+- `alphabetAsc` / `alphabetDesc` — по `title` (locale `ru`). У группы шин это сохранённое имя каталога целиком, вместе с индексами (`Ikon Character Eco 88H`)
 
 **Витрина (scoring):** `scoreCatalogItem` — soft retail-score для отбора Ikon и «остальных» на полке шин:
 
@@ -308,17 +308,17 @@ sequenceDiagram
 
 **Компонент:** `PaginatedCardsList`
 
-- Default 20 карточек на страницу; опции 20/40/60/80/100 (сохраняется в `localStorage` ключ `ivanor-catalog-items-per-page`)
+- Default 20 карточек на страницу; опции 20/40/60/80/100 (сохраняется в `localStorage` ключ `ivanor-catalog-items-per-page`). У шин страница считает группы, не строки поставщиков
 - При смене `items`, `sortMode`, `debouncedQuery`, `itemsPerPage` → `currentPage = 1`
 - `searchResetKey` (инкремент при новом поиске) сбрасывает локальный title-filter
-- Дополнительный **поиск по названию** в toolbar (debounce 600 ms) — client-side filter по `item.title`
+- Дополнительный **поиск по названию** в toolbar (debounce 600 ms) — client-side filter по `item.title`. У группы шин ещё и по `title` каждого предложения; состав offers при этом не режется
 - Pagination Ant Design + sticky nav через `IntersectionObserver`
 
 ---
 
 ## Шаг 9. Открытие карточки
 
-**Триггер:** клик по изображению в `CatalogItemCard` → `setIsModalOpen(true)`.
+**Триггер:** клик по изображению в `CatalogItemCard`. Одно предложение — модалка этой строки. Несколько предложений — фото открывает строку, чьё фото показано в шапке; клик по строке предложения открывает именно её. В корзину кладётся `id` этой строки.
 
 **CatalogItemModalWindow:**
 

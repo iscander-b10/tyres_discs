@@ -543,6 +543,76 @@ describe('validateAndNormalizeCatalogSnapshot — tires', () => {
     );
     expect(commands[0].items[0].promoBadge).toBe('sale');
     expect(commands[0].items[0].loadIndex).toBe('91');
+    expect(commands[0].items[0].title).toBe('Brand Model 91');
+  });
+
+  test('normalizeTire перезаписывает старое имя шины и не трогает диск', () => {
+    const { commands } = validateAndNormalizeCatalogSnapshot(
+      snapshotOf({
+        schemaVersion: 1,
+        tyres: replace([
+          tyreItem({
+            id: 'old-tyres',
+            code: 'old-tyres',
+            brand: ' Ikon Tyres ',
+            model: ' Tyres Character Eco ',
+            title: 'Ikon Tyres Character Eco 88H',
+            season: 's',
+            sizeTitle: '185/65R15',
+            width: 185,
+            profile: 65,
+            diameter: 'R15',
+          }),
+          tyreItem({
+            id: 'old-paren',
+            code: 'old-paren',
+            brand: 'Ikon',
+            model: 'Character Eco (Nordman SX3)',
+            title: 'Ikon Character Eco (Nordman SX3) 88H',
+            season: 's',
+          }),
+        ]),
+        discs: replace([
+          discItem({
+            brand: 'Ikon Tyres',
+            model: 'Character Eco',
+            title: 'Ikon Tyres Character Eco 88H',
+          }),
+        ]),
+      })
+    );
+    const tyres = commands.find((command) => command.category === 'tyres');
+    const discs = commands.find((command) => command.category === 'discs');
+
+    expect(tyres.items.map((item) => ({
+      brand: item.brand,
+      model: item.model,
+      title: item.title,
+      loadIndex: item.loadIndex,
+      speedIndex: item.speedIndex,
+      sizeTitle: item.sizeTitle,
+    }))).toEqual([
+      {
+        brand: 'Ikon',
+        model: 'Character Eco',
+        title: 'Ikon Character Eco 88H',
+        loadIndex: '88',
+        speedIndex: 'H',
+        sizeTitle: '185/65R15',
+      },
+      {
+        brand: 'Ikon',
+        model: 'Character Eco',
+        title: 'Ikon Character Eco 88H',
+        loadIndex: '88',
+        speedIndex: 'H',
+        sizeTitle: '205/55R16',
+      },
+    ]);
+    expect(tyres.items[0].title).not.toContain('185');
+    expect(discs.items[0].brand).toBe('Ikon Tyres');
+    expect(discs.items[0].title).toBe('Ikon Tyres Character Eco 88H');
+    expect(Object.hasOwn(discs.items[0], 'loadIndex')).toBe(false);
   });
 
   test('function-поле товара даёт NOT_CLONEABLE', () => {

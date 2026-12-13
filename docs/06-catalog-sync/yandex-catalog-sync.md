@@ -19,16 +19,13 @@ HTTP-выдача вынесены в
 - `src/snapshotCommands.js` — политика partial success;
 - `src/storage.js` — чтение/запись Object Storage.
 
-### LEGACY / unused
-
-`src/services/suppliers/supplierOrchestrator.js` — браузерный оркестратор, не
-импортируемый runtime UI. Он не запускает production sync и не создаёт
-production snapshot.
+Браузерного оркестратора в репозитории нет. Снимок создаёт только эта Cloud Function.
 
 ### HELPERS
 
-`yandex/supplier-proxy` и браузерный `fetchSupplier.js` обслуживают
-legacy/browser-запросы и изображения. Cloud `catalog-sync` ходит к supplier URL
+`yandex/supplier-proxy` обслуживает изображения и старые browser-маршруты.
+`src/utils/fetchSupplier.js` даёт `resolvePhotoUrl` карточке, модалке и корзине;
+каталог через него не собирается. Cloud `catalog-sync` ходит к supplier URL
 напрямую и не проходит через supplier-proxy. Файл API Gateway физически лежит в
 каталоге `yandex/supplier-proxy`, но его Object Storage routes — конфигурация
 выдачи snapshot, а не вызов supplier-proxy function.

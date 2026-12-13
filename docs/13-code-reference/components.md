@@ -109,7 +109,7 @@ singleton `catalogIdbSession`). При `searchResults === null` панель р�
 | `CatalogSearchEmpty` | `shared/CatalogShowcase/CatalogSearchEmpty.jsx` | `title`, `description`, `onResetFilters`, `actionIcon` | [UI каталога](/10-ui/catalog-components) |
 | `CatalogSearchEmptyHint` | `shared/CatalogShowcase/CatalogSearchEmptyHint.jsx` | `kind`, `onResetFilters`, `onChipClick` | [UI каталога](/10-ui/catalog-components) |
 | `CatalogResultsFade` | `shared/CatalogResultsFade/CatalogResultsFade.jsx` | `viewKey`, `hold`; opacity 50ms, delayed unmount | [Поиск](/08-search-showcase/tire-and-disc-search) |
-| `CatalogItemCard` | `shared/CatalogItemCard/CatalogItemCard.jsx` | `item`, `category`, `isClientMode` | [UI каталога](/10-ui/catalog-components) |
+| `CatalogItemCard` | `shared/CatalogItemCard/CatalogItemCard.jsx` | `item` (строка или группа шин с `offers`), `category`, `isClientMode` | [UI каталога](/10-ui/catalog-components) |
 | `CatalogItemModalWindow` | `shared/CatalogItemModalWindow/...` | `isOpen`, `item`, `category` | [UI каталога](/10-ui/catalog-components) |
 | `CatalogPriceStrip` | `shared/CatalogPriceStrip/...` | `item`, `isClientMode` | [UI каталога](/10-ui/catalog-components) |
 | `CatalogItemPromoBadges` | `shared/CatalogItemPromoBadges/...` | `item`, `variant` | [UI каталога](/10-ui/catalog-components) |
@@ -125,7 +125,7 @@ singleton `catalogIdbSession`). При `searchResults === null` панель р�
 
 ```jsx
 export default function AddToCartControl({
-  item, category, onGoToCart, className, block,
+  item, category, onGoToCart, className, block, nameSuffix,
 })
 ```
 

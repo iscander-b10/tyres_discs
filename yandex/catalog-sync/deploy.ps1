@@ -47,6 +47,5 @@ Write-Host "Publish version to function $FunctionId ..."
     --execution-timeout "${Timeout}s" `
     --source-path $Zip
 
-Write-Host "Done. Invoke manually:"
-Write-Host "  yc serverless function invoke --id $FunctionId --data '{`"slot`":`"08:00`"}'"
+Write-Host "Done. Run sync manually: yc serverless function invoke --id $FunctionId"
 Write-Host "Or: .\verify.ps1"

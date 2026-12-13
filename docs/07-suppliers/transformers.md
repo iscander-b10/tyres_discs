@@ -26,19 +26,16 @@ Transformers переводят пять несовместимых прайс-�
 несмотря на путь `src/`, являются единым production source of truth для
 нормализации snapshot.
 
-### LEGACY / unused browser path
-
-Те же transformers подключены объектами из
-`src/services/suppliers/*/index.js` к
-`src/services/suppliers/supplierOrchestrator.js`. Сам оркестратор не импортируется
-текущим runtime UI. Это legacy/manual caller, а не основной production-путь.
+Браузерного оркестратора в репозитории нет: нет `supplierOrchestrator.js`,
+`*/index.js` и `*/request.js`. Трансформеры вызывает только облачный `loadAll.js`.
 
 ### HELPERS
 
 - `src/config/stores.js` — реестр профилей магазина: имя, телефон, списки брендов, `tyreMargins` и `discMargin`;
 - `src/services/dataTransformers.js` — `getMargin(brand, storeId?)` и `getDiscMargin(storeId?)` читают профиль, `calculateSellingPrice` считает цену;
 - `src/services/suppliers/shared/brandCanonical.js` — `BRAND_CANON`, `resolveCanonicalBrand`, `collectUnknownBrands`;
-- `src/services/suppliers/shared/modelCanonical.js` — `IKON_TYRE_MODELS`, `resolveCanonicalTyreModel`, `collectUnknownTyreModels`;
+- `src/services/suppliers/shared/modelCanonical.js` — `IKON_SUMMER_TYRE_MODELS`, `IKON_WINTER_TYRE_MODELS`, `resolveCanonicalTyreModel`, `collectUnknownTyreModels`;
+- `src/services/suppliers/shared/finalizeTyreIdentity.js` — `finalizeTyreIdentity`, единственная запись имени каталога шины;
 - `src/services/suppliers/shared/deriveModel.js` — model/title helpers;
 - локальные `parse*`, `normalize*`, `clean*` внутри transformer-файлов —
   supplier-specific helpers для размера, сезона, модели и типа диска. Написание бренда задаёт общий канон.
@@ -94,8 +91,9 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 **Callers.**
 
 - ACTIVE: `yandex/catalog-sync/src/suppliers/loadAll.js` через реэкспорты
-  `transforms.js`;
-- LEGACY/unused: `supplierOrchestrator.loadSupplierData`.
+  `transforms.js`. Сразу после `transform`, только для шин, `loadSupplierData`
+  вызывает `finalizeTyreIdentity`. Title трансформера — черновик. При применении
+  снимка то же имя ещё раз записывает браузерный `normalizeTire`.
 
 **Callees.** `resolveCanonicalBrand`, `resolveCanonicalTyreModel` (только шины), общие price/model helpers и локальные parser/normalizer-функции.
 
@@ -124,6 +122,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
   brand, model, title, sizeTitle,
   width, profile, diameter,
   season, spikes, runflat?,
+  loadIndex, speedIndex,
   amount,
   price, websitePrice?, sellingPrice,
   photoUrl
@@ -132,7 +131,33 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 
 Ожидаемые значения после клиентской валидации: `season` — `'s' | 'w' | null`,
 `spikes`/`runflat` — boolean или `null`, diameter — `R16`, `R13C`, `R17.5` и
-подобные однозначные формы.
+подобные однозначные формы. `loadIndex` и `speedIndex` в строку каталога пишет `finalizeTyreIdentity`, не каждый трансформер.
+
+### Имя каталога шины
+
+Модуль: `src/services/suppliers/shared/finalizeTyreIdentity.js`.
+
+`finalizeTyreIdentity(item)` — единственное место, которое записывает имя каталога в строку шины. Канон бренда в трансформере остаётся до `getMargin`: маржа зависит от display. Канон модели в трансформере тоже можно оставить, повторный вызов идемпотентен. Отдельную формулу title в пяти трансформерах не заводят: черновик finalize затирает.
+
+Один и тот же вызов:
+
+- облако: `loadSupplierData`, сразу после `supplier.transform`, только массив `tyres`;
+- браузер: конец `normalizeTire`, после нормализации `season`. `normalizeCommonCatalogItem` к этому моменту уже подрезал `brand`, `model` и `title`.
+
+Диски функция не обрабатывает.
+
+В строку пишется:
+
+- `brand` — `display` из `resolveCanonicalBrand`;
+- `model` — `display` из `resolveCanonicalTyreModel(model, { brand: уже канонический, season })`. Справочник моделей только для бренда Ikon;
+- `loadIndex` и `speedIndex` — уже лежащие поля, иначе один разбор хвоста сырого title через `resolveCatalogLoadIndex` / `resolveCatalogSpeedIndex`. Если черновик заканчивается словом «год», разбор смотрит на индекс перед этим словом;
+- `title` — `{brand} {model} {нагрузка}{скорость}` без пробела между индексами: `Ikon Character Eco 88H`. Пустой индекс в хвост не подставляется.
+
+`sizeTitle`, ширина, профиль и диаметр в title не склеиваются. У Форточек `height` по-прежнему пишется в `profile`. Слова «год», скобки вроде `(Nordman SX3)` и «Tyres» не входят в title, если справочник знает это написание. `Nordman SX3` как отдельная модель остаётся `Nordman SX3`.
+
+Повторный вызов по уже готовой строке ничего не меняет. Карточка, модалка, корзина и группировка это имя не собирают и справочник алиасов не вызывают.
+
+**Тесты:** `finalizeTyreIdentity.test.js`, `loadAll.test.js`.
 
 ### Диск
 
@@ -162,7 +187,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 1. Проверить `rawData.tyre`.
 2. Нормализовать diameter: начальную `r` в `R`, конечную `c` в `C`.
 3. Trim модели через `normalizeModelText`.
-4. Собрать title из brand/model/load/speed и `sizeTitle`.
+4. Собрать черновик title из brand/model/load/speed и `sizeTitle`. Итоговое имя запишет `finalizeTyreIdentity`.
 5. Рассчитать brand margin и selling price.
 6. Выбрать остаток `amountDetailed[0]?.total ?? amountTotal`.
 
@@ -185,10 +210,13 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - удаляет из названия размер, «шип.», «кам.», дубли brand и load/speed;
 - выбирает более информативную модель из `Модель` и `Наименование`;
 - бренд шин и дисков берёт из общего канона;
-- сохраняет маркер «год» в title;
+- в черновике title может оставить маркер «год»; в имени каталога его нет, индекс перед ним сохраняется;
 - декодирует базовые HTML entities у дисков;
 - удаляет из модели диска размер, PCD, ET, DIA, артикулы и повтор бренда;
 - определяет stamped/литой по allowlist брендов.
+
+- `runflat`: `RUNFLAT` / `Run Flat` в `Модель` или `Наименование`, либо
+  отдельный токен `RF` в этих полях; иначе `false` (`runflatFromSupplierText`).
 
 **Ограничения.** `parseSeason(season)` и `parseSpikes(spikes)` вызывают
 `.includes` без null guard. Неизвестный размер не бросает, но даёт
@@ -224,6 +252,9 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 десятичная запятая DIA/PCD заменяется точкой, а тип диска берётся из значения
 или inferred по stamped-brand set.
 
+- `runflat`: `Run Flat` / `RunFlat` в колонках `Модель` или `Номенклатура`
+  (не в `Описание`; `FR` — фрикционная, не runflat); иначе `false`.
+
 **Ограничения.** `parsePrice`, индексы нагрузки/скорости и некоторые `.trim`
 ожидают строки. Пустая/иная XLSX-ячейка может уронить всю категорию. `amount`
 для шин намеренно остаётся строкой до wire-валидации.
@@ -237,6 +268,8 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - `commercial === 'Да'` добавляет `C` к diameter;
 - остатки двух складов складываются;
 - runflat определяется по `ДА`;
+- в черновик title индекс из `load_speed_index` без суффикса `XL`, либо из
+  `load_index` + буква `speed_index` (у Вершины в speed_index часто `Y XL`);
 - тип диска приводится к `Литой` / `Штампованный`; бренд — через общий канон.
 
 **Ограничения.** Оператор `+` не принуждает складские остатки к number. Если XML
@@ -285,12 +318,14 @@ node scripts/report-unknown-brands.mjs brands.json
 
 Модуль: `src/services/suppliers/shared/modelCanonical.js`.
 
-Пока один справочник по бренду: **`IKON_TYRE_MODELS`** (`brand === 'Ikon'` после
-канона бренда). Сезон в lookup не участвует: летние записи уже в массиве, зимние
-добавляют туда же. У записи `key`, `display` (в `item.model` и `title`) и
-`aliases` (написания из прайсов после локального разбора модели). Сравнение
-алиасов: trim, один пробел, без регистра. Отдельные карточки, например
-`Autograph Eco C3` и `Autograph Eco C3 (2023-2024)`, не сливаются.
+Два справочника по бренду Ikon (после канона бренда): **`IKON_SUMMER_TYRE_MODELS`**
+(`season === 's'`) и **`IKON_WINTER_TYRE_MODELS`** (`season === 'w'`). У записи
+`key`, `display` (в `item.model` и `title`) и `aliases` (скобочные пары
+Character↔Nordman у части поставщиков, `Tyres …` на лето и т.д.). Сравнение:
+trim, один пробел, без регистра (`Suv`/`SUV` — через display, без дубля в
+aliases). Отдельные карточки, например `Autograph Eco C3` и
+`Autograph Eco C3 (2023-2024)`, не сливаются; на зиме отдельно `Character Ice 7`
+и `Nordman 7`.
 
 ```js
 resolveCanonicalTyreModel(rawModel, { brand, season? }): { key, display, known }
@@ -299,8 +334,9 @@ resolveCanonicalTyreModel(rawModel, { brand, season? }): { key, display, known }
 - применяется в `transformTyres` всех пяти поставщиков **после** supplier-specific
   извлечения модели (`normalizeModelText`, `pickTyreModel`, title case Вершины);
 - вне scope (`brand !== 'Ikon'`) строка модели не переписывается (`known: false`,
-  display как пришла после trim); `season` в аргументах оставлен для callers,
-  на выбор справочника не влияет;
+  display как пришла после trim);
+- `season` `'s'` / `'w'` выбирает летний или зимний справочник; при прочем
+  значении — сначала лето, затем зима;
 - пустая модель → `{ key: null, display: null, known: false }`;
 - диски канон модели не используют.
 

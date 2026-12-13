@@ -1,6 +1,7 @@
 import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTransformers';
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
+import { runflatFromSemisotnovTyreRow } from '../shared/runflatFromSupplierText';
 import {
   extractLoadSpeedFromTitle,
   normalizeModelText,
@@ -164,6 +165,7 @@ export const transformTyres = (rawData, storeId) => {
       price: tyre.Цена,
       sellingPrice,
       photoUrl: tyre.Фото,
+      runflat: runflatFromSemisotnovTyreRow(tyre),
       supplier: 'Семисотнов',
     };
   });

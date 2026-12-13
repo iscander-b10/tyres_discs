@@ -11,6 +11,7 @@
 - `catalogSearchFilters.js` — item ↔ filters matching
 - Facets: `getAvailableParameterOptions`, `getAvailableDiscParameterOptions`
 - Поиск: `searchTires`, `searchDiscs`
+- Группировка шин при чтении выдачи: `tyreProductGroup.js` (не запись в IDB)
 
 **Не входит (ссылки):**
 
@@ -56,7 +57,7 @@
 | --- | --- | --- |
 | `loadingSearch` | `false` | spinner на кнопке «Найти» |
 | `errorSearch` | `null` | текст ошибки для PaginatedCardsList |
-| `searchResults` | `null` | `null` = idle/showcase; `[]` = empty; array = results |
+| `searchResults` | `null` | `null` = idle/showcase; `[]` = empty; array = группы шин (`groupTyreSearchItems`), не сырые строки IDB |
 | `stackedFiltersOpen` | `false` | только `stacked`: панель фильтров открыта. Resize из stacked сбрасывает в `false`; возврат в stacked — снова свёрнуто |
 | `searchResetKey` | `0` | сброс title-filter в PaginatedCardsList |
 | `availableWidths/Profiles/Diameters/Brands/Suppliers` | `[]` | опции Select |
@@ -96,7 +97,7 @@ showSpikesFilter = selectedSeason === 'w'
 
 | Handler | Триггер | Действие |
 | --- | --- | --- |
-| `handleSearch(values, { background })` | submit / chip / catch-up | map → IDB → setSearchResults. Foreground **не** обнуляет `searchResults` до await: витрина или прошлые результаты остаются. Таймаут 30 с → `errorSearch`. Foreground в `stacked` **закрывает** панель фильтров (без `scrollIntoView` к каталогу). Background / `catalogDataVersion` панель не открывает и не закрывает
+| `handleSearch(values, { background })` | submit / chip / catch-up | map → IDB → `groupTyreSearchItems` → setSearchResults. Foreground **не** обнуляет `searchResults` до await: витрина или прошлые результаты остаются. Таймаут 30 с → `errorSearch`. Foreground в `stacked` **закрывает** панель фильтров (без `scrollIntoView` к каталогу). Background / `catalogDataVersion` панель не открывает и не закрывает
 | `handleFormChange(changed, all)` | onValuesChange | season/spikes sync; debounce каскада; skip brand/supplier/чекбоксы/spikes (они не меняют size options); auto-resubmit чекбоксов |
 | `handleResetFilters` | кнопка сброса | reset form, `searchResults=null`, `loadingSearch=false`, bump `searchRequestIdRef` (in-flight поиск stale), reload facets. **Не** вызывает `searchTires`. В `stacked` открытая панель **остаётся** открытой |
 | `handleShowcaseChipClick(chip)` | чип витрины / empty-hint | set width/profile/diameter + `scrollWindowToTop` + search. Форма в `stacked` остаётся свёрнутой |
@@ -183,6 +184,7 @@ a11y: Drawer `role="dialog"`, фокус внутрь при открытии, r
 
 - `indexedDBService.getAvailableParameterOptions(filters)` — RAM-кэш активного generation, не `getAll` на каждый Select
 - `indexedDBService.searchTires(mapTireFormValuesToSearchFilters(values))` — RAM + equality-bucket, не `cursor.continue` по сезону
+- `groupTyreSearchItems(dbResults, { supplier })` — после ответа IDB, до `setSearchResults`. Фильтр поставщика уже сузил строки; повторная передача `supplier` оставляет в карточке только прошедшие предложения
 
 ### Связанные тесты
 
@@ -440,7 +442,53 @@ DISC_SEARCH_INDEX_HINTS = ['diameter', 'pcd', 'pn', 'diskType', 'brand', 'suppli
 
 **Алгоритм:** см. [Шаг 3](/08-search-showcase/end-to-end-flow#шаг-3-запрос-в-indexeddb).
 
-**Алгоритм:** см. [Шаг 3](/08-search-showcase/end-to-end-flow#шаг-3-запрос-в-indexeddb).
+`searchTires` по-прежнему возвращает плоский список строк. Склейка карточек — следующий шаг, только для шин.
+
+---
+
+## Группировка шин при чтении поиска
+
+**Путь:** `src/catalog/search/tyreProductGroup.js`
+
+IDB и snapshot не меняются: одна строка = один поставщик. Группа существует только в `searchResults` шин. Диски этот модуль не вызывают. Полка витрины по-прежнему передаёт в ту же карточку одну строку: одно предложение рисуется как раньше, пустое состояние поиска не зависит от склейки.
+
+### `buildTyreProductGroupId(item)`
+
+Чистая функция. Справочники брендов и моделей не открывает и title не разбирает: алиас уже схлопнут в строке функцией `finalizeTyreIdentity` до IndexedDB. Ключ читает готовые поля.
+
+Ключ, через разделитель unit separator, в стабильном порядке:
+
+1. `brand` как лежит в строке: trim, lower-case.
+2. `model` так же.
+3. `width`, `profile`, `diameter`.
+4. `loadIndex` и `speedIndex` как лежат в строке.
+5. `spikes` и `runflat` как `true` / `false`.
+6. `season` `s` или `w`.
+7. Признак коммерческой шины: диаметр оканчивается на `C`, либо уже лежащее в строке поле `commercial` / `isCommercial`. Новое поле в snapshot не пишется. Отпечаток группы в snapshot не хранится.
+
+Пустой бренд, модель, размер или индекс → `null`. Такая строка — группа из одной позиции. Шипы, runflat и сезон по-прежнему обязательны: не boolean или не `s`/`w` → тоже `null`.
+
+Артикул производителя в ключ не входит.
+
+`88H` и `91H` — разные ключи. Шип и runflat тоже. Две уже одинаковые строки с разным регистром склеиваются. Сырой алиас, который не схлопнули до записи, здесь не склеивается. У предложений одной группы `title` совпадает: формула одна, а бренд, модель и индексы входят в отпечаток.
+
+### `groupTyreSearchItems(items, { supplier })`
+
+| | |
+| --- | --- |
+| **Вход** | плоский массив строк шин и необязательный `supplier` |
+| **Выход** | `{ id, groupId, offers, title, sortPrice }[]` |
+| **Порядок групп** | первое появление в массиве поиска |
+| **Порядок offers** | сначала `amount > 0`, внутри — розница (`sellingPrice`, иначе `price`) по возрастанию |
+| **sortPrice** | минимальная розница среди видимых предложений в наличии; если таких нет — минимальная розница |
+| **title** | `title` строки-семени: уже записанное имя каталога, включая индексы (`Ikon Character Eco 88H`) |
+| **supplier** | группа остаётся, если прошло хотя бы одно предложение; в `offers` только они |
+| **Один поставщик, разные id** | оба предложения остаются |
+| **groupId null** | отдельная группа, ни с кем не склеивается |
+
+Дальше `PaginatedCardsList` считает, фильтрует по названию и сортирует эти группы. Пагинация — по карточкам, не по сырым строкам. Поиск по названию смотрит `title` группы и `title` каждого предложения.
+
+**Тесты:** `tyreProductGroup.test.js`
 
 ---
 
@@ -471,8 +519,8 @@ sequenceDiagram
   Map-->>Form: filters
   Form->>RAM: searchTires(filters)
   RAM->>Match: bucket + matcher
-  RAM-->>Form: results[]
-  Form->>Form: setSearchResults (if request current)
+  RAM-->>Form: плоские строки
+  Form->>Form: groupTyreSearchItems, затем setSearchResults (if request current)
 ```
 
 ---
@@ -495,6 +543,7 @@ flowchart TB
     T1[season + spikes + runflat]
     T2[getAvailableParameterOptions]
     T3[softInvalidate size by season]
+    T4[groupTyreSearchItems перед списком]
   end
 
   subgraph DiscOnly["Только диски"]
@@ -508,6 +557,7 @@ flowchart TB
   T1 --> T2
   D1 --> D2
   A3 --> A4 --> A5 --> A6
+  A5 --> T4
   A1 --> A7
 ```
 

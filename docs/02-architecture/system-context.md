@@ -120,14 +120,14 @@ flowchart TB
 ## Фактическое поведение
 
 - Основной путь каталога: Timer → catalog-sync → Object Storage → Gateway → браузер.
-- Браузерный runtime **не** использует `supplierOrchestrator` для заполнения каталога.
+- Браузерный runtime каталог не собирает: снимок приходит из Object Storage.
 - Auth credentials **не** отправляются на Yandex endpoints.
 - Dev-proxy (`src/setupProxy.js`) — отдельная схема `/api/*` для локальной разработки; это не production Gateway.
 
 ## Планируется и legacy
 
 - Legacy HTTP-маршруты без `/v2` в Gateway закрыты ответом 403 (`dummy` в `apigw.yaml`).
-- Frontend `supplierOrchestrator.js` сохранён, но не входит в основную цепочку UI.
+- `supplierOrchestrator.js` в репозитории нет.
 - Публичное демо `/demo*` — **active**: frozen snapshot, без live autosync. Disabled nav («Датчики», «Примерка») по-прежнему stubs.
 
 ## Неизвестно

@@ -1,12 +1,14 @@
 import { transformTyres as transformShinasuTyres } from '../ShinaSu/transformers';
 import { transformTyres as transformVershinaTyres } from '../Vershina/transformers';
 import {
-  IKON_TYRE_MODELS,
+  IKON_SUMMER_TYRE_MODELS,
+  IKON_WINTER_TYRE_MODELS,
   collectUnknownTyreModels,
   resolveCanonicalTyreModel,
 } from './modelCanonical';
 
-const IKON = { brand: 'Ikon' };
+const IKON_SUMMER = { brand: 'Ikon', season: 's' };
+const IKON_WINTER = { brand: 'Ikon', season: 'w' };
 
 describe('resolveCanonicalTyreModel — Ikon', () => {
   test.each([
@@ -25,7 +27,7 @@ describe('resolveCanonicalTyreModel — Ikon', () => {
     ['Autograph Ultra 2 Suv', 'Autograph Ultra 2 SUV'],
     ['Nordman Sx3 23-24г', 'Nordman SX3'],
   ])('%s → %s', (raw, display) => {
-    expect(resolveCanonicalTyreModel(raw, IKON)).toEqual({
+    expect(resolveCanonicalTyreModel(raw, IKON_SUMMER)).toEqual({
       key: expect.any(String),
       display,
       known: true,
@@ -33,13 +35,13 @@ describe('resolveCanonicalTyreModel — Ikon', () => {
   });
 
   test('голый display без алиаса', () => {
-    expect(resolveCanonicalTyreModel('Autograph Eco 3', IKON).display).toBe(
+    expect(resolveCanonicalTyreModel('Autograph Eco 3', IKON_SUMMER).display).toBe(
       'Autograph Eco 3'
     );
   });
 
   test('неизвестная модель Ikon остаётся как есть', () => {
-    expect(resolveCanonicalTyreModel('Future Model XY', IKON)).toEqual({
+    expect(resolveCanonicalTyreModel('Future Model XY', IKON_SUMMER)).toEqual({
       key: 'future model xy',
       display: 'Future Model XY',
       known: false,
@@ -56,16 +58,16 @@ describe('resolveCanonicalTyreModel — Ikon', () => {
     });
   });
 
-  test('Ikon: сезон не отключает канон (зимние записи — в том же справочнике)', () => {
-    expect(resolveCanonicalTyreModel('Magnetar AT', { brand: 'Ikon', season: 'w' })).toEqual({
-      key: 'magnetar a/t',
-      display: 'Magnetar A/T',
-      known: true,
+  test('летний канон не срабатывает на зиме', () => {
+    expect(resolveCanonicalTyreModel('Magnetar AT', IKON_WINTER)).toEqual({
+      key: 'magnetar at',
+      display: 'Magnetar AT',
+      known: false,
     });
   });
 
   test('пустое значение', () => {
-    expect(resolveCanonicalTyreModel('', IKON)).toEqual({
+    expect(resolveCanonicalTyreModel('', IKON_SUMMER)).toEqual({
       key: null,
       display: null,
       known: false,
@@ -73,14 +75,38 @@ describe('resolveCanonicalTyreModel — Ikon', () => {
   });
 
   test('ключи уникальны; алиас не дублирует display по lower', () => {
-    const keys = IKON_TYRE_MODELS.map((e) => e.key);
-    expect(new Set(keys).size).toBe(keys.length);
-    for (const entry of IKON_TYRE_MODELS) {
-      const displayFold = entry.display.toLowerCase();
-      for (const alias of entry.aliases) {
-        expect(alias.toLowerCase()).not.toBe(displayFold);
+    for (const catalog of [IKON_SUMMER_TYRE_MODELS, IKON_WINTER_TYRE_MODELS]) {
+      const keys = catalog.map((e) => e.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const entry of catalog) {
+        const displayFold = entry.display.toLowerCase();
+        for (const alias of entry.aliases) {
+          expect(alias.toLowerCase()).not.toBe(displayFold);
+        }
       }
     }
+  });
+});
+
+describe('resolveCanonicalTyreModel — Ikon зима', () => {
+  test.each([
+    ['Character Ice 7 (Nordman 7)', 'Character Ice 7'],
+    ['Nordman 7 (Character Ice 7)', 'Nordman 7'],
+    ['Character Snow 2 (Nordman RS2)', 'Character Snow 2'],
+    ['Nordman RS2 (Character Snow 2)', 'Nordman RS2'],
+    ['Autograph Ice 10 Suv', 'Autograph Ice 10 SUV'],
+    ['Nordman Rs2 Suv', 'Nordman RS2 SUV'],
+  ])('%s → %s', (raw, display) => {
+    expect(resolveCanonicalTyreModel(raw, IKON_WINTER)).toMatchObject({
+      display,
+      known: true,
+    });
+  });
+
+  test('зимний канон не срабатывает на лете', () => {
+    expect(resolveCanonicalTyreModel('Autograph Ice 9', IKON_SUMMER).known).toBe(
+      false
+    );
   });
 });
 
@@ -88,7 +114,7 @@ describe('collectUnknownTyreModels', () => {
   test('только unknown в scope', () => {
     const out = collectUnknownTyreModels(
       ['Autograph Eco 3', 'Magnetar AT', 'Weird'],
-      IKON
+      IKON_SUMMER
     );
     expect(out).toEqual(['Weird']);
   });

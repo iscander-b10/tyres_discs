@@ -22,6 +22,17 @@ Pure/domain логика без React: `src/catalog/` и domain-часть `src/
 
 Аналог для дисков → `searchDiscs`.
 
+### `buildTyreProductGroupId(item)` / `groupTyreSearchItems(items, options)`
+
+| | |
+| --- | --- |
+| **Модуль** | `tyreProductGroup.js` |
+| **Pure** | да |
+| **Алгоритм** | Ключ читает уже записанные `brand` и `model` (trim, lower-case), размер, `loadIndex`, `speedIndex`, spikes, runflat, season, коммерческий диаметр. Справочники не открывает, title не разбирает. Пустая часть → `null`. `title` группы — `title` строки-семени. Группировка только массива поиска, не IDB |
+| **Кто вызывает** | `TiresSearchParameters` (`groupTyreSearchItems`). Диски и витрина не группируют |
+| **Тесты** | `tyreProductGroup.test.js` |
+| **Страница** | [Поиск шин](/08-search-showcase/tire-and-disc-search) |
+
 ### Каскад формы — `searchFormCascade.js`
 
 | Export | Назначение |
@@ -40,9 +51,10 @@ Pure/domain логика без React: `src/catalog/` и domain-часть `src/
 | --- | --- | --- |
 | `isIkonBrand(brand)` | Проверка бренда Ikon | `isIkonBrand.test.js` |
 | `resolveCatalogModel(item)` | Display model string | `resolveCatalogModel.test.js` |
+| `resolveCatalogLoadIndex` / `resolveCatalogSpeedIndex` | Индексы для модалки. `finalizeTyreIdentity` вызывает их один раз, если полей ещё нет. Группировка и карточка title не разбирают. `catalogCopy` реэкспортирует | `finalizeTyreIdentity.test.js`, модалка |
 | `mergePreferredShowcaseCandidates(a, b, limit)` | Merge preferred pools | `mergePreferredShowcaseCandidates.test.js` |
 
-Все **sync pure**. **Страница:** [Showcase](/08-search-showcase/showcase-selection).
+Все **sync pure**. Индексы нагрузки и скорости — [Поиск шин](/08-search-showcase/tire-and-disc-search) и [UI каталога](/10-ui/catalog-components). Остальное — [Showcase](/08-search-showcase/showcase-selection).
 
 ---
 

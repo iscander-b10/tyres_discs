@@ -189,6 +189,22 @@ describe('reconcileCartItems', () => {
     ).toEqual([]);
   });
 
+  test('подменяет старый title снимком строки каталога', () => {
+    const line = snapshotCartItem(
+      catalogItem({ title: 'Ikon Tyres Character Eco 88H' }),
+      'tyres',
+      1
+    );
+    const current = catalogItem({ title: 'Ikon Character Eco 88H' });
+    const [updated] = reconcileCartItems(
+      [line],
+      [resultFor(line, { tyres: current })]
+    );
+
+    expect(updated.title).toBe('Ikon Character Eco 88H');
+    expect(updated).toEqual(snapshotCartItem(current, 'tyres', 1));
+  });
+
   test('строка, добавленная после начала чтения, сохраняется', () => {
     const line = snapshotCartItem(catalogItem({ id: 'new' }), 'tyres', 1);
     expect(reconcileCartItems([line], [])).toEqual([line]);

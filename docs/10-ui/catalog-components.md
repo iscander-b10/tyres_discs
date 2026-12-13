@@ -41,38 +41,44 @@ flowchart TB
 
 Компактная карточка товара каталога для grid, полки showcase и списка поиска.
 
+Для шин поиск передаёт группу `{ offers, title, sortPrice }`. Диск и полка витрины передают одну строку IDB без `offers`. Одно предложение (нет `offers` или длина 1) рисуется как раньше: одна цена, один `AddToCartControl`, без второй строки под шапкой.
+
+Несколько предложений: шапка одна (первое непустое фото, `title` группы — сохранённый title строки, например `Ikon Character Eco 88H`, размер, код и runflat/бейджи той строки, чьё фото взято). Карточка, модалка и корзина это имя не собирают. Ключ группы читает готовые `brand`, `model`, размер и индексы и справочник алиасов не открывает. Шапка без индексов больше не появляется. Код поставщика на каждое предложение не повторяется. Ниже список. У строки: поставщик (только не client mode), остаток, `CatalogPriceStrip`, свой `AddToCartControl` с `item` этого предложения. Порядок списка задаёт группировка: сначала в наличии, затем розница по возрастанию. Клик по фото открывает предложение с фото. Клик по строке открывает это предложение. В корзину кладётся его `id`, не абстрактная шина.
+
 ### Props
 
 | Prop | Тип | Default | Описание |
 | --- | --- | --- | --- |
-| `item` | object | — | запись из IDB |
+| `item` | object | — | строка IDB или группа шин с `offers` |
 | `category` | `'tyres' \| 'discs'` | — | для корзины |
-| `isClientMode` | boolean | `false` | скрывает имя поставщика, меняет price strip |
+| `isClientMode` | boolean | `false` | скрывает имя поставщика, меняет price strip. В списке предложений имя тоже скрыто, цены и остаток остаются |
 | `cardClassName` | string | `'item-card'` | CSS class |
 | `ModalComponent` | React component | — | usually CatalogItemModalWindow |
 | `modalItemPropName` | string | `'item'` | prop name для item в модалке |
 
 ### Context и hooks
 
-Нет Context. `useMemo` для photoSrc, sizeDisplay, stockDisplay.
+Нет Context. `useMemo` для photoSrc, sizeDisplay, stockDisplay и предложения, чьё фото стоит в шапке группы.
 
 ### Локальное состояние
 
-`isModalOpen: boolean` — видимость модалки.
+`modalItem: object | null` — предложение, для которого открыта модалка.
 `imageFailed: boolean` — сброс при смене `photoSrc`; при `true` `<img>` не рендерится.
 
 ### Обработчики
 
-- `handleImageClick` → open modal
-- keyboard Enter/Space на cover
+- клик и Enter/Space на cover → модалка предложения с фото
+- кнопка строки предложения → модалка этой строки. Имя кнопки: поставщик и остаток; в client mode поставщика в имени нет
+- у каждого предложения свой `AddToCartControl` с `nameSuffix` (поставщик, цена, остаток; у клиента без поставщика)
 
 ### Ветви рендеринга
 
 - `!item` → null
+- одно предложение: cover, title строки, size, color, supplier (manager only), stock, price, cart — как раньше
+- несколько предложений: та же шапка; вместо одного блока поставщик/остаток/цена — `ul.item-offers`. Имя поставщика в строке видно менеджеру и скрыто у клиента
 - cover: `.item-image-frame` всегда; `<img class="item-image" loading="lazy" decoding="async">` только при непустом `photoSrc` и без ошибки загрузки; иначе пустая рамка (фон карточки), без внешнего placeholder
-- overlay: code + runflat icon + promo badges
-- Meta: title, size, color, supplier (manager only), stock, price, cart
-- `ModalComponent` монтируется только при `isModalOpen`
+- overlay: code + runflat icon + promo badges шапки, не на каждой строке
+- `ModalComponent` монтируется только пока выбрано предложение
 
 ### Ant Design
 
@@ -84,7 +90,7 @@ flowchart TB
 
 ### Пример
 
-Клик по фото «Ikon Character Eco» → модалка с полным описанием, те же цены и кнопка корзины.
+Клик по фото одной строки открывает модалку. Если в карточке несколько предложений, клик по строке открывает модалку этого предложения. «В корзину» в строке и в модалке кладёт в корзину id этой строки. Алиасы вроде Ikon проверяют отпечаток, карточка их не разбирает.
 
 ### Типичные ошибки
 
@@ -223,6 +229,7 @@ Select поставщика в форме поиска. В client mode скры�
 | `onGoToCart` | function | — |
 | `className` | string | `''` |
 | `block` | boolean | `true` |
+| `nameSuffix` | string | `''` | хвост доступного имени. Пустая строка сохраняет «Добавить в корзину» / «Нет в наличии». Список предложений передаёт `, поставщик, цена, остаток` (у клиента без поставщика) |
 
 ### Context
 
@@ -338,9 +345,9 @@ else → CatalogSearchEmpty (`.empty-state`) + onResetFilters
 
 | Mode | Ключ |
 | --- | --- |
-| По умолчанию | порядок IDB |
-| Цена ↑/↓ | sellingPrice ?? price ?? cost |
-| Алфавит ↑/↓ | title localeCompare ru |
+| По умолчанию | порядок массива `items`. У шин это группы, не строки IDB |
+| Цена ↑/↓ | если у элемента есть `sortPrice` — оно (группа шин). Иначе `sellingPrice ?? price ?? cost` |
+| Алфавит ↑/↓ | title localeCompare ru. Поиск по названию у группы смотрит ещё titles предложений |
 
 ---
 

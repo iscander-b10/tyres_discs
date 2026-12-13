@@ -44,6 +44,7 @@
 | --- | --- | --- |
 | stale search result discarded | `*searchRace.test.jsx` | [Race guards](/08-search-showcase/async-race-guards) |
 | form → filters mapping | `searchFormFilters.test.js` | [Tire search](/08-search-showcase/tire-and-disc-search) |
+| одинаковые шины разных поставщиков — одна группа; фильтр поставщика сужает offers | `tyreProductGroup.test.js`, `CatalogItemCard.test.jsx` | [Tire search](/08-search-showcase/tire-and-disc-search), [UI каталога](/10-ui/catalog-components) |
 | связанные Select «от/до» дисков | `filterDiscRangeSelectOptions.test.js`, `DiscsSearchParameters.rangeSelect.test.jsx` | [Поиск дисков](/08-search-showcase/tire-and-disc-search) |
 | stacked/sidebar бренд — sheet + «Готово», без сабмита по Enter | `TiresSearchParameters.brandFilter.test.jsx`, `DiscsSearchParameters.brandFilter.test.jsx` | [Поиск шин и дисков](/08-search-showcase/tire-and-disc-search) |
 | stacked ≤768: кнопка «Фильтры», та же форма, «Найти» закрывает панель без scrollIntoView | `TiresSearchParameters.mobileFilters.test.jsx`, `DiscsSearchParameters.mobileFilters.test.jsx` | [Поиск шин и дисков](/08-search-showcase/tire-and-disc-search) |

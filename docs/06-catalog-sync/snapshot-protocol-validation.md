@@ -229,6 +229,8 @@ IDB один раз на секцию вызывает `appLog.warn` с кодо
 - `season`: только `s`/`w`, иначе `null` + warning;
 - `spikes`, `runflat`: boolean или `null`, иначе warning.
 
+После сезона `normalizeTire` вызывает `finalizeTyreIdentity` и перезаписывает `brand`, `model`, `title`, `loadIndex`, `speedIndex`. Старая строка с title `Ikon Tyres Character Eco 88H` или `Ikon Character Eco (Nordman SX3) 88H` получает brand `Ikon`, model `Character Eco`, title `Ikon Character Eco 88H`, `loadIndex` `88`, `speedIndex` `H`. Диск этот шаг не проходит. До следующего применения снимка IndexedDB и корзина хранят прежний текст. `reconcileCartItems` подменяет title снимком строки, отдельной сверки имени нет.
+
 Неоднозначный diameter не отбрасывает товар: становится `null`, а `sizeTitle`
 сохраняется.
 

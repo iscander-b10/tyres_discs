@@ -89,9 +89,8 @@ Cloud sync загружает и нормализует данные заран�
 не считается доказательством отсутствия товаров: server pipeline сохраняет
 materialized previous category через `keepPrevious`/предыдущий payload.
 
-`src/services/suppliers/supplierOrchestrator.js` и browser request adapters
-сохранены как **legacy/dev path**. Общие transformers остаются **active**,
-потому что cloud catalog-sync переиспользует их.
+`supplierOrchestrator.js` и browser `request.js` в репозитории нет. Общие
+transformers остаются **active**: cloud catalog-sync переиспользует их.
 
 Supplier proxy — отдельная cloud boundary с allowlist/SSRF-защитой. Основной
 catalog-sync загружает upstream своим server path; наличие proxy не означает,

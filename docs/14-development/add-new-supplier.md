@@ -1,15 +1,15 @@
 # Добавление нового поставщика
 
 ::: tip Статус: проверено по коду
-Production path: **cloud sync** + shared transformers. Browser orchestrator — legacy.
+Production path: **cloud sync** + shared transformers. Браузерного оркестратора в репозитории нет.
 :::
 
 ## Обзор pipeline
 
 ```mermaid
 flowchart LR
-  Up[Upstream API] --> Req[request.js]
-  Req --> Tr[transformers.js]
+  Up[Upstream API] --> Load[loadSupplierData]
+  Load --> Tr[transformers.js]
   Tr --> Cloud[runCatalogSync]
   Cloud --> Snap[snapshot.json]
   Snap --> IDB[applyCatalogSnapshot]
@@ -20,11 +20,10 @@ flowchart LR
 ### 1. Frontend adapter (shared transforms)
 
 ```
-src/services/suppliers/myvendor/
-  index.js       # { key, label, loadTyres, loadDiscs }
-  request.js     # HTTP fetch
-  transformers.js # transformTyres, transformDiscs
+src/services/suppliers/myvendor/transformers.js  # transformTyres, transformDiscs
 ```
+
+HTTP живёт в `yandex/catalog-sync/src/suppliers/loadAll.js` (`fetchRaw` + `transform`), не в отдельном `request.js`.
 
 Контракт adapter: см. [Адаптеры](/07-suppliers/supplier-adapters).
 
@@ -34,8 +33,7 @@ Unified item fields должны совпадать с [catalogItemValidation](/
 
 `yandex/catalog-sync/src/suppliers/loadAll.js`:
 
-- добавьте key в `SUPPLIER_LOAD_ORDER`
-- implement load в `loadSupplierData`
+- добавьте key в `SUPPLIER_LOAD_ORDER` и объект в `suppliers` (`fetchRaw` + `transform`)
 
 ### 3. Cloud transforms re-export
 
@@ -82,8 +80,7 @@ MYVENDOR_DISCS_URL=
 ## Важно
 
 - Пустой upstream → **keepPrevious**, не purge ([ADR-003](/adr/003-snapshot-sync)).
-- Browser **не** должен опрашивать нового поставщика в production — только snapshot.
-- `supplierOrchestrator` обновляйте только если нужен legacy manual path.
+- Браузер поставщика не опрашивает: только snapshot. Отдельный `supplierOrchestrator` не заводить.
 
 ## Связанные страницы
 

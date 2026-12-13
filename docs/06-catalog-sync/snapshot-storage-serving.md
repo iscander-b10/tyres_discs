@@ -43,8 +43,8 @@ catalog-sync handler при обычном GET не вызываются.
 
 ### LEGACY / unused и HELPERS
 
-- `src/services/suppliers/supplierOrchestrator.js` не участвует в хранении или
-  выдаче snapshot и не импортируется runtime UI;
+- браузерного `supplierOrchestrator.js` в репозитории нет; снимок создаёт и
+  читает cloud path;
 - `yandex/supplier-proxy` помогает browser/legacy supplier requests и image
   URLs, но **не является production-путём cloud catalog-sync к прайс-листам**;
 - расположение `apigw.yaml` внутри `yandex/supplier-proxy` не меняет тип

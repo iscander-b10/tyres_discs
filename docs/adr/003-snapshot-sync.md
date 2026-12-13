@@ -14,7 +14,7 @@
 
 ## Рассмотренные варианты
 
-- **Browser direct load** (`supplierOrchestrator`) — код сохранён, но **не** production path (legacy/manual).
+- **Browser direct load** (`supplierOrchestrator`) — на момент решения код оставался в репозитории и не был production path. Сейчас `supplierOrchestrator.js` и `request.js` в дереве нет.
 - Другие альтернативы (SSE, WebSocket push, per-supplier REST) **не зафиксированы**.
 
 ## Принятое решение
@@ -41,7 +41,7 @@ Yandex Cloud Function по Timer собирает upstream → `snapshot.json` +
 
 ## Последствия
 
-- Frontend supplier env — dev/legacy only
+- Frontend supplier env — для cloud fallback `REACT_APP_*` и фото, не для сборки каталога в браузере
 - Wire schema — shared contract (`schemaVersion`)
 - Тесты: `snapshotCommands.test.js`, `catalogSyncService.test.js`
 

@@ -1,10 +1,10 @@
 /**
  * Канон модели шины: display в карточке и поиске.
- * Сейчас: бренд Ikon (записи летней линейки; зиму добавляют в тот же справочник).
+ * Бренд Ikon: отдельные справочники лета и зимы (`season` s | w).
  * Модуль без импортов.
  *
  * В aliases только написания, которые не сводятся к display через lower-case
- * (Suv/SUV и Sc/SC покрывает сам display).
+ * (Suv/SUV, Lt/LT, Rs2/RS2 покрывает сам display).
  */
 
 const collapseSpaces = (value) => value.trim().replace(/\s+/g, ' ');
@@ -12,7 +12,7 @@ const collapseSpaces = (value) => value.trim().replace(/\s+/g, ' ');
 const emptyModel = () => ({ key: null, display: null, known: false });
 
 /** @type {{ key: string, display: string, aliases: string[] }[]} */
-export const IKON_TYRE_MODELS = [
+export const IKON_SUMMER_TYRE_MODELS = [
   { key: 'autograph aqua 3', display: 'Autograph Aqua 3', aliases: [] },
   { key: 'autograph aqua 3 suv', display: 'Autograph Aqua 3 SUV', aliases: [] },
   {
@@ -99,6 +99,91 @@ export const IKON_TYRE_MODELS = [
   },
 ];
 
+/** @type {{ key: string, display: string, aliases: string[] }[]} */
+export const IKON_WINTER_TYRE_MODELS = [
+  { key: 'autograph ice 10', display: 'Autograph Ice 10', aliases: [] },
+  { key: 'autograph ice 10 suv', display: 'Autograph Ice 10 SUV', aliases: [] },
+  { key: 'autograph ice 9', display: 'Autograph Ice 9', aliases: [] },
+  { key: 'autograph ice 9 suv', display: 'Autograph Ice 9 SUV', aliases: [] },
+  { key: 'autograph ice c3', display: 'Autograph Ice C3', aliases: [] },
+  { key: 'autograph ice c4', display: 'Autograph Ice C4', aliases: [] },
+  { key: 'autograph ice lt3', display: 'Autograph Ice LT3', aliases: [] },
+  { key: 'autograph ice lt4', display: 'Autograph Ice LT4', aliases: [] },
+  { key: 'autograph snow 3', display: 'Autograph Snow 3', aliases: [] },
+  { key: 'autograph snow 3 suv', display: 'Autograph Snow 3 SUV', aliases: [] },
+  { key: 'autograph snow 5', display: 'Autograph Snow 5', aliases: [] },
+  { key: 'autograph snow 5 suv', display: 'Autograph Snow 5 SUV', aliases: [] },
+  { key: 'autograph snow c3', display: 'Autograph Snow C3', aliases: [] },
+  { key: 'autograph snow c4', display: 'Autograph Snow C4', aliases: [] },
+  {
+    key: 'character ice 5',
+    display: 'Character Ice 5',
+    aliases: ['Character Ice 5 (Nordman 5)'],
+  },
+  {
+    key: 'character ice 7',
+    display: 'Character Ice 7',
+    aliases: ['Character Ice 7 (Nordman 7)'],
+  },
+  {
+    key: 'character ice 7 suv',
+    display: 'Character Ice 7 SUV',
+    aliases: ['Character Ice 7 SUV (Nordman 7 SUV)'],
+  },
+  {
+    key: 'character ice 8',
+    display: 'Character Ice 8',
+    aliases: ['Character Ice 8 (Nordman 8)'],
+  },
+  {
+    key: 'character ice 8 suv',
+    display: 'Character Ice 8 SUV',
+    aliases: ['Character Ice 8 SUV (Nordman 8 SUV)'],
+  },
+  { key: 'character ice c2', display: 'Character Ice C2', aliases: [] },
+  {
+    key: 'character snow 2',
+    display: 'Character Snow 2',
+    aliases: ['Character Snow 2 (Nordman RS2)'],
+  },
+  {
+    key: 'character snow 2 suv',
+    display: 'Character Snow 2 SUV',
+    aliases: ['Character Snow 2 SUV (Nordman RS2 SUV)'],
+  },
+  { key: 'nordman 5', display: 'Nordman 5', aliases: [] },
+  {
+    key: 'nordman 7',
+    display: 'Nordman 7',
+    aliases: ['Nordman 7 (Character Ice 7)'],
+  },
+  {
+    key: 'nordman 7 suv',
+    display: 'Nordman 7 SUV',
+    aliases: ['Nordman 7 SUV (Character Ice 7 SUV)'],
+  },
+  {
+    key: 'nordman 8',
+    display: 'Nordman 8',
+    aliases: ['Nordman 8 (Character Ice 8)'],
+  },
+  {
+    key: 'nordman 8 suv',
+    display: 'Nordman 8 SUV',
+    aliases: ['Nordman 8 SUV (Character Ice 8 SUV)'],
+  },
+  {
+    key: 'nordman rs2',
+    display: 'Nordman RS2',
+    aliases: ['Nordman RS2 (Character Snow 2)'],
+  },
+  {
+    key: 'nordman rs2 suv',
+    display: 'Nordman RS2 SUV',
+    aliases: ['Nordman RS2 SUV (Character Snow 2 SUV)'],
+  },
+];
+
 function buildAliasIndex(entries) {
   const index = new Map();
   for (const entry of entries) {
@@ -117,7 +202,27 @@ function buildAliasIndex(entries) {
   return index;
 }
 
-const ikonTyreIndex = buildAliasIndex(IKON_TYRE_MODELS);
+const ikonSummerTyreIndex = buildAliasIndex(IKON_SUMMER_TYRE_MODELS);
+const ikonWinterTyreIndex = buildAliasIndex(IKON_WINTER_TYRE_MODELS);
+
+function normalizeSeason(season) {
+  if (season == null || season === '') return '';
+  return collapseSpaces(String(season)).toLowerCase();
+}
+
+function lookupIkonEntry(trimmed, season) {
+  const folded = trimmed.toLowerCase();
+  const s = normalizeSeason(season);
+  if (s === 'w') {
+    return ikonWinterTyreIndex.get(folded);
+  }
+  if (s === 's') {
+    return ikonSummerTyreIndex.get(folded);
+  }
+  return (
+    ikonSummerTyreIndex.get(folded) ?? ikonWinterTyreIndex.get(folded)
+  );
+}
 
 function passthrough(rawModel) {
   if (rawModel == null || rawModel === '') {
@@ -133,11 +238,9 @@ function passthrough(rawModel) {
 /**
  * @param {unknown} rawModel уже извлечённая модель transformer (до канона)
  * @param {{ brand?: string | null, season?: string | null }} context
- *   season пока не участвует в выборе справочника; зимние записи Ikon
- *   добавляют в `IKON_TYRE_MODELS`, а не в отдельный массив.
  * @returns {{ key: string | null, display: string | null, known: boolean }}
  */
-export function resolveCanonicalTyreModel(rawModel, { brand } = {}) {
+export function resolveCanonicalTyreModel(rawModel, { brand, season } = {}) {
   if (rawModel == null || rawModel === '') {
     return emptyModel();
   }
@@ -156,7 +259,7 @@ export function resolveCanonicalTyreModel(rawModel, { brand } = {}) {
     return emptyModel();
   }
 
-  const entry = ikonTyreIndex.get(trimmed.toLowerCase());
+  const entry = lookupIkonEntry(trimmed, season);
   if (entry) {
     return { key: entry.key, display: entry.display, known: true };
   }

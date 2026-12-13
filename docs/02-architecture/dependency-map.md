@@ -120,8 +120,7 @@ getCatalogShowcase
 
 | Модуль | Статус | Комментарий |
 | --- | --- | --- |
-| `src/services/suppliers/supplierOrchestrator.js` | Unused в runtime UI | Нет импортов из App/компонентов |
-| Supplier `request.js` адаптеры | Active на server path; legacy на browser path | Server использует через `loadAll`; UI-оркестратор не подключён |
+| `src/services/suppliers/*/request.js` | Файлов нет | HTTP прайсов делает `yandex/catalog-sync/src/suppliers/fetch.js` |
 | Dev `setupProxy.js` | Active только в `npm start` | Не часть production dependency graph |
 
 ## Практическое правило для нового кода
