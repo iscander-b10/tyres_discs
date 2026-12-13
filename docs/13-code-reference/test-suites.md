@@ -1,7 +1,7 @@
 # Тестовые наборы
 
 ::: tip Статус: проверено по коду
-72 test-файлов под `src/` входят в корневой `npm test`. Ещё один тестовый файл `yandex/catalog-sync` запускается отдельной cloud-командой. Карта трассировки контрактов — [contract-catalog](/11-testing/contract-catalog).
+73 test-файла перечислены в разделах ниже и входят в корневой `npm test`. Ещё один тестовый файл `yandex/catalog-sync` запускается отдельной cloud-командой. Карта трассировки контрактов — [contract-catalog](/11-testing/contract-catalog).
 :::
 
 ## Инструменты
@@ -104,7 +104,7 @@ Setup: `src/setupTests.js`. CI: `.github/workflows/test.yml`.
 
 ---
 
-## Services / IDB / Sync (18 файлов)
+## Services / IDB / Sync (20 файлов)
 
 | Файл | Инварианты |
 | --- | --- |
@@ -126,6 +126,8 @@ Setup: `src/setupTests.js`. CI: `.github/workflows/test.yml`.
 | `demoCatalog/demoCatalogService.test.js` | fetch static snapshot, progress от meta.bytes, `hideBytesLabel` |
 | `demoCatalog/DemoCatalogHost.test.jsx` | пустой IDB → overlay + download; непустой → без overlay и без повторного fetch |
 | `dataTransformers.test.js` | getMargin 15/23/18, discMargin 20 → 1200, изоляция второго storeId, нет `* 1.2` в transformDiscs |
+| `suppliers/shared/brandCanonical.test.js` | `resolveCanonicalBrand`, display в getMargin 15/23/18, неизвестные бренды, нет локального `normalizeBrand` |
+| `suppliers/shared/modelCanonical.test.js` | Ikon: алиасы моделей, Eco C3 vs (2023-2024), transformers пишут display |
 
 **Страницы:** [IndexedDB](/05-catalog-storage/indexeddb-schema), [Autosync](/06-catalog-sync/frontend-autosync), [Locks](/06-catalog-sync/locks-and-channels).
 

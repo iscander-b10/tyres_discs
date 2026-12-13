@@ -1,17 +1,7 @@
 import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTransformers';
+import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { joinBrandAndModel, normalizeModelText } from '../shared/deriveModel';
-
-const normalizeBrand = (brand) => {
-  const trimmed = String(brand).trim();
-  if (trimmed === 'BFGOODRICH') return 'BFGoodrich';
-  if (trimmed === 'KAVIR TIRE') return 'Kavir';
-  if (trimmed === 'LEAO') return 'LingLong Leao';
-  if (trimmed === 'NOKIAN TYRES') return 'Nokian Tyres';
-  if (trimmed === 'ROADX') return 'RoadX';
-  if (trimmed === 'БЕЛШИНА') return 'Belshina';
-  if (trimmed === 'АШК') return 'Алтайшина';
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-};
+import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 
 const normalizeModel = (model) => {
   const text = String(model ?? '')
@@ -39,8 +29,12 @@ export const transformTyres = (rawData, storeId) => {
   }
 
   return tyresArray.map((tyre) => {
-    const normalizedBrand = normalizeBrand(tyre.brand);
-    const model = normalizeModel(tyre.model);
+    const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
+    const season = parseSeason(tyre.season);
+    const model = resolveCanonicalTyreModel(normalizeModel(tyre.model), {
+      brand: normalizedBrand,
+      season,
+    }).display;
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.price_opt, margin);
     const rim = parseDiameter(tyre.diameter, tyre.commercial);
@@ -54,7 +48,7 @@ export const transformTyres = (rawData, storeId) => {
       width: tyre.width,
       profile: tyre.height,
       diameter: rim,                                
-      season: parseSeason(tyre.season),
+      season,
       spikes: parseSpikes(tyre.thorn),
       amount: tyre.stock_krd_main + tyre.stock_stavropol,
       title: newTitle,
@@ -75,23 +69,6 @@ const parseDiscType = (type) => {
   return ''; // или значение по умолчанию, если тип неизвестен
 };
 
-const normalizeDiscBrand = (rawBrand) => {
-  const brand = String(rawBrand ?? '').trim();
-  const key = brand.toLowerCase();
-
-  const brandMap = {
-    'alcasta': 'Alcasta',
-    'asterro': 'Asterro',  
-    'carwel': 'Carwel',
-    'khomen': 'Khomen Wheels',
-    'кик': 'K&K',
-    'ifree': 'iFree',
-    'skad': 'SCAD',
-  };
-
-  return brandMap[key] || brand;   
-};
-
 export const transformDiscs = (rawData, storeId) => {
   const discsArray = rawData.data.rims;
   if (!discsArray || !Array.isArray(discsArray)) {
@@ -99,9 +76,9 @@ export const transformDiscs = (rawData, storeId) => {
   }
 
   return discsArray.map((disc) => {
-    const brand = normalizeDiscBrand(disc.brand);
+    const brand = resolveCanonicalBrand(disc.brand).display;
     const model = normalizeModelText(disc.model);
-    const newTitle = `${brand} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
+    const newTitle = `${brand ?? ''} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
     const sizeTitle = `${parseDiameter(disc.rims_height)} / ${disc.rims_width}J PCD ${disc.rims_count_bolt}x${disc.rims_distance_bolt} ET ${disc.rims_et} ЦО ${disc.rims_hub}`;
 
     return {

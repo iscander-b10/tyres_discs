@@ -1,5 +1,7 @@
 import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTransformers';
+import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { joinBrandAndModel, normalizeModelText } from '../shared/deriveModel';
+import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 
 const parseSeason = (season) => season === 'Зимняя' ? 'w' : 's';
 const parseSpikes = (spikes) => spikes === 'Да';
@@ -22,22 +24,18 @@ const parseRestKrd = (value) => {
   const num = Number(str);
   return Number.isNaN(num) ? 0 : num;
 };
-const normalizeBrand = (brand) => (
-  String(brand).trim() === 'Hankook Laufenn' ? 'Laufenn' : 
-  String(brand).trim() === 'HiFly' ? 'Hifly' : 
-  String(brand).trim() === 'Kama' ? 'Кама' : 
-  String(brand).trim() === 'Pirelli Formula' ? 'Formula' :
-  String(brand).trim() === 'Sailun RoadX' ? 'RoadX' :
-  brand
-);
 
 export const transformTyres = (rawData, storeId) => {
   if (!rawData.tires || !Array.isArray(rawData.tires)) {
     throw new Error('Неверная структура данных от Форточек');
   }
   return rawData.tires.map((tyre) => {
-      const normalizedBrand = normalizeBrand(tyre.brand);
-      const model = normalizeModelText(tyre.model);
+      const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
+      const season = parseSeason(tyre.season);
+      const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+        brand: normalizedBrand,
+        season,
+      }).display;
       const margin = getMargin(normalizedBrand, storeId);
       const sellingPrice = calculateSellingPrice(tyre.price_krd, margin);
       const newTitle = `${joinBrandAndModel(normalizedBrand, model)} ${tyre.load_index}${tyre.speed_index}`.replace(/\s+/g, ' ').trim();
@@ -61,7 +59,7 @@ const parseTyresDiameter = normalizeDiameter(tyre.diameter);
         width: tyre.width,
         profile: tyre.height,
         diameter: parseTyresDiameter,
-        season: parseSeason(tyre.season),
+        season,
         spikes: parseSpikes(tyre.thorn),
         amount: parseRestKrd(tyre.rest_krd),
         title: newTitle,
@@ -78,27 +76,14 @@ const parseTyresDiameter = normalizeDiameter(tyre.diameter);
 
 const parseDiscDiameter = (diameter) => `R${diameter}`;
 const parseDiscWidth = (width) => `${width}J`;
-const normalizeDiscBrand = (rawBrand) => {
-  const brand = String(rawBrand ?? '').trim();
-  const key = brand.toLowerCase();
-
-  const brandMap = {
-    'trebl': 'TREBL',
-    'neo': 'NEO',
-    'скад': 'SCAD',
-    'skad original': 'SCAD',
-  };
-
-  return brandMap[key] || brand;  
-}
 export const transformDiscs = (rawData, storeId) => {
   if (!rawData.rims || !Array.isArray(rawData.rims)) {
     throw new Error('Неверная структура данных от Форточек');
   }
   return rawData.rims.map((disc) => {
-      const brand = normalizeDiscBrand(disc.brand);
+      const brand = resolveCanonicalBrand(disc.brand).display;
       const model = normalizeModelText(disc.model);
-      const newTitle = `${brand} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
+      const newTitle = `${brand ?? ''} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
       const sizeTitle = `${parseDiscDiameter(disc.diameter)} / ${parseDiscWidth(disc.width)} PCD ${disc.bolts_count}x${disc.bolts_spacing} ET ${disc.et} ЦО ${disc.dia}`;
       const newColor = `${disc.color} ${disc.rim_base_color}`;
       

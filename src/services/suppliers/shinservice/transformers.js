@@ -1,5 +1,7 @@
 import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTransformers';
+import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { normalizeModelText } from '../shared/deriveModel';
+import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 
 export const transformTyres = (rawData, storeId) => {
   if (!rawData.tyre || !Array.isArray(rawData.tyre)) {
@@ -13,17 +15,21 @@ export const transformTyres = (rawData, storeId) => {
       diameter = diameter.slice(0, -1) + 'C';
     }
 
-    const model = normalizeModelText(tyre.model);
-    const newTitle = `${tyre.brand} ${model ?? ''} ${tyre.loadIndex}${tyre.speedIndex}`.replace(/\s+/g, ' ').trim();
+    const brand = resolveCanonicalBrand(tyre.brand).display;
+    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+      brand,
+      season: tyre.season,
+    }).display;
+    const newTitle = `${brand ?? ''} ${model ?? ''} ${tyre.loadIndex}${tyre.speedIndex}`.replace(/\s+/g, ' ').trim();
     const sizeTitle = `${tyre.width}/${tyre.profile}${diameter}`;
 
-    const margin = getMargin(tyre.brand, storeId);
+    const margin = getMargin(brand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.price, margin);
 
     return {
       id: `shinservice_${tyre.sku}`,
       code: tyre.sku,
-      brand: tyre.brand,
+      brand,
       model,
       width: tyre.width,
       profile: tyre.profile,
@@ -71,20 +77,6 @@ const parseDiscType = (typeString) => {
   };
 };
 
-const normalizeDiscBrand = (rawBrand) => {
-  const brand = String(rawBrand ?? '').trim();
-  const key = brand.toLowerCase();
-
-  const brandMap = {
-    'asterro': 'Asterro',
-    'khomen wheels': 'Khomen Wheels',
-    'кик': 'K&K',
-    'скад': 'SCAD',
-  };
-
-  return brandMap[key] || brand;   
-};
-
 export const transformDiscs = (rawData, storeId) => {
   if (!rawData.disk || !Array.isArray(rawData.disk)) {
     throw new Error('Неверная структура данных от Шинсервис');
@@ -93,9 +85,9 @@ export const transformDiscs = (rawData, storeId) => {
   return rawData.disk.map((disc) => {
     const { diameter: discDiameter, width: discWidth } = parseDiscDiameter(disc.diameter);
     const { diskType, color } = parseDiscType(disc.type);
-    const brand = normalizeDiscBrand(disc.brand);
+    const brand = resolveCanonicalBrand(disc.brand).display;
     const model = normalizeModelText(disc.model);
-    const newTitle = `${brand} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
+    const newTitle = `${brand ?? ''} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
     const sizeTitle = `${discDiameter} / ${discWidth}J PCD ${disc.pn}x${disc.pcd} ET ${disc.et} ЦО ${disc.cb}`;
 
     return {

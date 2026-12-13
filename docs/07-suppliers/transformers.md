@@ -37,9 +37,11 @@ Transformers переводят пять несовместимых прайс-�
 
 - `src/config/stores.js` — реестр профилей магазина: имя, телефон, списки брендов, `tyreMargins` и `discMargin`;
 - `src/services/dataTransformers.js` — `getMargin(brand, storeId?)` и `getDiscMargin(storeId?)` читают профиль, `calculateSellingPrice` считает цену;
+- `src/services/suppliers/shared/brandCanonical.js` — `BRAND_CANON`, `resolveCanonicalBrand`, `collectUnknownBrands`;
+- `src/services/suppliers/shared/modelCanonical.js` — `IKON_TYRE_MODELS`, `resolveCanonicalTyreModel`, `collectUnknownTyreModels`;
 - `src/services/suppliers/shared/deriveModel.js` — model/title helpers;
 - локальные `parse*`, `normalize*`, `clean*` внутри transformer-файлов —
-  supplier-specific helpers.
+  supplier-specific helpers для размера, сезона, модели и типа диска. Написание бренда задаёт общий канон.
 
 `supplier-proxy` не участвует в преобразовании и не является путем cloud
 catalog-sync. Он нужен браузерному legacy-коду и URL изображений.
@@ -95,7 +97,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
   `transforms.js`;
 - LEGACY/unused: `supplierOrchestrator.loadSupplierData`.
 
-**Callees.** Общие price/model helpers и локальные parser/normalizer-функции.
+**Callees.** `resolveCanonicalBrand`, `resolveCanonicalTyreModel` (только шины), общие price/model helpers и локальные parser/normalizer-функции.
 
 **Ошибки.** При неверной корневой структуре бросается supplier-specific `Error`.
 Ошибка внутри одного `.map` отклоняет преобразование всей категории, а в active
@@ -165,8 +167,8 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 6. Выбрать остаток `amountDetailed[0]?.total ?? amountTotal`.
 
 **Диски.** Строка diameter вида `16 / 6.5J` разбирается в `R16` и `6.5`;
-`type` делится на тип/цвет, `Стальной` становится `Штампованный`; отдельные
-бренды приводятся к каноническому написанию.
+`type` делится на тип/цвет, `Стальной` становится `Штампованный`. Поле `brand`
+и у шин, и у дисков — `display` из `resolveCanonicalBrand`.
 
 **Ограничения.** `tyre.diameter.replace` и `diameterString.match` предполагают
 строки. Неожиданный `null` приведёт к исключению. Нераспознанная геометрия диска
@@ -182,7 +184,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - понимает metric, flotation, `R` и дефисные размеры;
 - удаляет из названия размер, «шип.», «кам.», дубли brand и load/speed;
 - выбирает более информативную модель из `Модель` и `Наименование`;
-- нормализует большой список написаний брендов;
+- бренд шин и дисков берёт из общего канона;
 - сохраняет маркер «год» в title;
 - декодирует базовые HTML entities у дисков;
 - удаляет из модели диска размер, PCD, ET, DIA, артикулы и повтор бренда;
@@ -197,7 +199,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 
 **Input.** Один JSON: `tires[]` и `rims[]`.
 
-- нормализует несколько brand aliases;
+- бренд шин и дисков проходит через общий канон;
 - `rest_krd` понимает number, numeric string и «более N»;
 - diameter шин очищает от `Z`, а ведущий дефис заменяет на `R`;
 - runflat определяется по вхождению `ДА`;
@@ -216,7 +218,8 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - шины: только строки с группой `Легковые шины` и непустым `Код`;
 - диски: только строки с группой `Диски` и непустым `Код`.
 
-Цена берётся как целая часть строки до точки. Коммерческая шина определяется по
+Колонка `Бренд` проходит через общий канон до `getMargin`. Цена берётся как
+целая часть строки до точки. Коммерческая шина определяется по
 `(C)` в поле `Номенклатура`; diameter получает суффикс `C`. Для дисков
 десятичная запятая DIA/PCD заменяется точкой, а тип диска берётся из значения
 или inferred по stamped-brand set.
@@ -229,18 +232,80 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 
 **Input.** XML objects `data.tyres[]` и `data.rims[]`.
 
-- brand имеет aliases, остальные значения переводятся в title case;
-- модель шин также title-cased по каждому слову;
+- бренд проходит через общий канон; неизвестное написание остаётся как в прайсе после trim, без title case;
+- модель шин по-прежнему title-cased по каждому слову;
 - `commercial === 'Да'` добавляет `C` к diameter;
 - остатки двух складов складываются;
 - runflat определяется по `ДА`;
-- дисковые brand/type приводятся к UI-значениям.
+- тип диска приводится к `Литой` / `Штампованный`; бренд — через общий канон.
 
 **Ограничения.** Оператор `+` не принуждает складские остатки к number. Если XML
 parser даст строки, возможно склеивание (`"2" + "3" → "23"`), которое поздняя
 валидация примет как число 23. Это существенный риск изменения parser options.
 
 ## Общие helpers
+
+### Канон бренда
+
+Модуль: `src/services/suppliers/shared/brandCanonical.js`.
+
+Справочник `BRAND_CANON`: у записи `key` (стабильный lower-ключ, латиница),
+`display` (строка в `item.brand` и в `getMargin`) и `aliases` (другие написания
+из прайсов). `display` брендов из профиля маржи совпадает с
+`russianBrands` / `importBrands` в `src/config/stores.js` (`Кама`, `Ikon`,
+`Nokian Tyres`, …). Один регистр в справочник не копируется: сравнение идёт
+по строке после trim, схлопывания пробелов и `toLowerCase`.
+
+```js
+resolveCanonicalBrand(rawBrand: unknown): { key, display, known }
+```
+
+- нестрока или пустая строка после trim → `{ key: null, display: null, known: false }`. Сама функция не бросает. `getMargin(null)` по-прежнему падает на `.trim()`;
+- известное написание → `display` канона, `known: true`;
+- неизвестное → `display` равен trim исходной строки, `key` — та же строка в lower с одним пробелом, `known: false`. Позиция в каталоге остаётся.
+
+Каждый `transformTyres` / `transformDiscs` читает своё сырое поле (`tyre.brand`,
+`disc.brand`, `Бренд`, колонка Excel) и пишет в товар `brand: result.display`.
+`getMargin` вызывается уже с `display`. У дисков Семисотнова перед резолвом
+декодируются HTML-entities XML — это чтение поля, не отдельная карта брендов.
+Очистка модели диска по-прежнему снимает сырые и канонические токены из названия.
+
+Неизвестные написания смотрят локально, без сети:
+
+```text
+node scripts/report-unknown-brands.mjs brands.txt
+node scripts/report-unknown-brands.mjs brands.json
+```
+
+Текстовый файл — одна raw-строка на линию. JSON — массив строк. В stdout
+уникальные trim-написания с `known: false`, отсортированные. Скрипт читает тот
+же модуль, отдельной копии справочника нет.
+
+### Канон модели (шины)
+
+Модуль: `src/services/suppliers/shared/modelCanonical.js`.
+
+Пока один справочник по бренду: **`IKON_TYRE_MODELS`** (`brand === 'Ikon'` после
+канона бренда). Сезон в lookup не участвует: летние записи уже в массиве, зимние
+добавляют туда же. У записи `key`, `display` (в `item.model` и `title`) и
+`aliases` (написания из прайсов после локального разбора модели). Сравнение
+алиасов: trim, один пробел, без регистра. Отдельные карточки, например
+`Autograph Eco C3` и `Autograph Eco C3 (2023-2024)`, не сливаются.
+
+```js
+resolveCanonicalTyreModel(rawModel, { brand, season? }): { key, display, known }
+```
+
+- применяется в `transformTyres` всех пяти поставщиков **после** supplier-specific
+  извлечения модели (`normalizeModelText`, `pickTyreModel`, title case Вершины);
+- вне scope (`brand !== 'Ikon'`) строка модели не переписывается (`known: false`,
+  display как пришла после trim); `season` в аргументах оставлен для callers,
+  на выбор справочника не влияет;
+- пустая модель → `{ key: null, display: null, known: false }`;
+- диски канон модели не используют.
+
+`collectUnknownTyreModels(rawModels, { brand, season })` — для отчёта по
+неизвестным моделям внутри scope (по аналогии с брендами).
 
 ### `getMargin(brand, storeId?)`
 
@@ -333,8 +398,12 @@ Helpers синхронны, чисты и не имеют commit boundary.
 `dataTransformers.test.js` фиксирует `getMargin` (Кама 15, Michelin/Ikon 23,
 неизвестный 18, trim/регистр), `getDiscMargin` / `calculateSellingPrice(1000, 20) → 1200`,
 изоляцию второго тестового storeId и отсутствие литерала `* 1.2` в пяти
-`transformDiscs`. Поставщиковые mapping-тесты по-прежнему не покрывают regex
-Семисотнова и XLSX ШинаСу.
+`transformDiscs`. `brandCanonical.test.js` фиксирует `resolveCanonicalBrand`
+(`IKON TYRES` / `KAMA` / `Кама Евро`, неизвестный бренд, пустое значение),
+попадание `display` в те же проценты маржи и `item.brand` канона после transform.
+`modelCanonical.test.js` — Ikon: алиасы (`Magnetar AT`, `NORDMAN SC`,
+скобочные Nordman/Character, `Tyres …`), отдельная `Autograph Eco C3 (2023-2024)`.
+Поставщиковые mapping-тесты по-прежнему не покрывают regex Семисотнова и XLSX ШинаСу.
 
 Downstream-тесты в `catalogSnapshotValidation.test.js` подтверждают принимаемый
 результат: identity, supplier match, числовые строки/запятые, amount, diameter,
@@ -345,7 +414,7 @@ season/spikes/runflat, PCD/ET, diskType, дубликаты и snapshot до 10 
 
 1. Поле `id`, `code` или `supplier` — fatal contract: ошибка отвергнет весь
    snapshot до commit.
-2. Переименование brand меняет фильтры, наценку и reconcilliation UI.
+2. Написание бренда меняется только в `BRAND_CANON`. От этого зависят фильтры, наценка и reconcilliation UI. Неизвестный бренд остаётся строкой прайса и получает default-маржу.
 3. Изменение `model`, `title`, `sizeTitle` влияет на поиск и отображение.
 4. Изменение XML parser options может поменять string/number и арифметику.
 5. Замена пустого результата на допустимый `[]` не должна автоматически

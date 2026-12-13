@@ -1,30 +1,10 @@
 import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTransformers';
+import { resolveCanonicalBrand } from '../shared/brandCanonical';
+import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 import {
   extractLoadSpeedFromTitle,
   normalizeModelText,
 } from '../shared/deriveModel';
-
-const normalizeBrand = (brand) => (
-  String(brand).trim() === 'BELSHINA' ? 'Belshina' :
-  String(brand).trim() === 'LingLong' ? 'LingLong Leao' :
-  String(brand).trim() === 'ATLANDER' ? 'Atlander' :
-  String(brand).trim() === 'ROADMARCH' ? 'Roadmarch' :
-  String(brand).trim() === 'ROADCRUZA' ? 'Roadcruza' :
-  String(brand).trim() === 'BARS' ? 'Bars' :
-  String(brand).trim() === 'Кама Евро' ? 'Кама' :
-  String(brand).trim() === 'NORTEC' ? 'NorTec' :
-  String(brand).trim() === 'Pirelli Formula' ? 'Formula' :
-  String(brand).trim() === 'PowerTrac' ? 'Powertrac' :
-  String(brand).trim() === 'WestLake' ? 'Westlake' :
-  String(brand).trim() === 'Алтай' ? 'Алтайшина' :
-  String(brand).trim() === 'GoodRide' ? 'Goodride' :
-  String(brand).trim() === 'HIFLY' ? 'Hifly' :
-  String(brand).trim() === 'TRACMAX' ? 'Tracmax' :
-  String(brand).trim() === 'BLACKARROW' ? 'Blackarrow' :
-  String(brand).trim() === 'ROYAL BLACK' ? 'Royal Black' :
-  String(brand).trim() === 'YAZD' ? 'Yazd' :
-  brand
-);
 
 /** Metric + flotation sizes: 205/55R16, 175/80-16, 31x10.5R15, 31*10.5-15. */
 const parseTyreSize = (sizeStr) => {
@@ -152,14 +132,18 @@ export const transformTyres = (rawData, storeId) => {
   return tyresArray.map((tyre) => {
     const sizeData = parseTyreSize(tyre.Типоразмер);
     const { width, profile, diameter } = sizeData;
-    const normalizedBrand = normalizeBrand(tyre.Бренд);
+    const normalizedBrand = resolveCanonicalBrand(tyre.Бренд).display;
     const keepYear = hasYearMarker(tyre.Наименование);
 
     const nameStripped = stripTyreNoise(tyre.Наименование);
     const { indices, rest: nameWithoutIndices } = extractLoadSpeedFromTitle(nameStripped);
     const nameForModel = nameWithoutIndices;
 
-    const model = pickTyreModel(tyre.Модель, nameForModel, normalizedBrand);
+    const season = parseSeason(tyre.Лето);
+    const model = resolveCanonicalTyreModel(
+      pickTyreModel(tyre.Модель, nameForModel, normalizedBrand),
+      { brand: normalizedBrand, season }
+    ).display;
     const title = buildTyreTitle(normalizedBrand, model, indices, keepYear);
 
     const margin = getMargin(normalizedBrand, storeId);
@@ -172,7 +156,7 @@ export const transformTyres = (rawData, storeId) => {
       width,
       profile,
       diameter,
-      season: parseSeason(tyre.Лето),
+      season,
       spikes: parseSpikes(tyre.Шипы),
       amount: tyre.Остаток,
       title,
@@ -198,26 +182,6 @@ const decodeHtmlEntities = (value) => String(value ?? '')
   .replace(/&quot;/gi, '"')
   .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
   .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-
-const normalizeDiscBrand = (rawBrand) => {
-  const brand = String(rawBrand ?? '').trim();
-  const key = brand.toLowerCase();
-
-  const brandMap = {
-    'carwel': 'Carwel',
-    'd&amp;p': 'D&P',
-    'd&p': 'D&P',
-    'k&amp;k': 'K&K',
-    'k&k': 'K&K',
-    'kronprinz': 'Kronprinz',
-    'mefro': 'MEFRO (Аккурайд/KRONPRINZ)',
-    'lemmerz': 'Lemmerz',
-    'скад': 'SCAD',
-    'yamato segun': 'Yamato Segun',
-  };
-
-  return brandMap[key] || decodeHtmlEntities(brand);
-};
 
 const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -344,9 +308,10 @@ export const transformDiscs = (rawData, storeId) => {
   }
 
   return discsArray.map((disc) => {
-    const brand = normalizeDiscBrand(disc.Бренд);
+    const rawBrand = decodeHtmlEntities(disc.Бренд);
+    const brand = resolveCanonicalBrand(rawBrand).display;
     const model = cleanDiscModel(disc.Модель, disc.Бренд, brand);
-    const title = `${brand} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
+    const title = `${brand ?? ''} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
     const sizeTitle = `${parseDiscDiameter(disc.Диаметр)} / ${disc.Ширина}J PCD ${disc.Болт_количество}x${disc.PCD} ET ${disc.ET} ЦО ${disc.DIA}`;
     const diskType = parseDiskTypeByBrand(disc.Бренд);
 

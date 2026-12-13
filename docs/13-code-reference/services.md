@@ -150,6 +150,8 @@ Re-export schema, filters, validation + **default** `catalogIdbSession`.
 | `*/request.js` | `request*Tyres/Discs` | HTTP через proxy |
 | `*/transformers.js` | `transformTyres/Discs` | Raw → unified model |
 | `shared/fetchXmlJson.js` | `fetchXmlJson` | XML parse helper |
+| `shared/brandCanonical.js` | `resolveCanonicalBrand`, `collectUnknownBrands`, `BRAND_CANON` | Канон бренда для `item.brand` и `getMargin` |
+| `shared/modelCanonical.js` | `resolveCanonicalTyreModel`, `collectUnknownTyreModels`, `IKON_TYRE_MODELS` | Канон `item.model` шин (бренд Ikon) |
 | `shared/deriveModel.js` | `deriveModelFromTitle`, … | Title parsing |
 
 **Cloud reuse:** `yandex/catalog-sync/src/suppliers/transforms.js` re-export тех же transformers.

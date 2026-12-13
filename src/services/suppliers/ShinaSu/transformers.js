@@ -1,14 +1,7 @@
 import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTransformers';
+import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { normalizeModelText } from '../shared/deriveModel';
-
-const normalizeBrand = (brand) => (
-  String(brand).trim() === 'IKON TYRES' ? 'Ikon' : 
-  String(brand).trim() === 'CONTYRE' ? 'Contyre' : 
-  String(brand).trim() === 'Leao' ? 'LingLong Leao' : 
-  String(brand).trim() === 'KAMA' ? 'Кама' : 
-  String(brand).trim() === 'АШК' ? 'Алтайшина' : 
-  brand
-);
+import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 
 const parsePrice = (priceStr) => {
   return parseInt(priceStr.split('.')[0], 10);
@@ -52,9 +45,12 @@ export const transformTyres = (rawData, storeId) => {
 
   return tyresData.map((tyre) => {
     const code = String(tyre['Код']).trim();
-    const normalizedBrand = normalizeBrand(String(tyre['Бренд']).trim());
-    const model = normalizeModelText(tyre['Модель']);
+    const normalizedBrand = resolveCanonicalBrand(tyre['Бренд']).display;
     const season = parseSeason(tyre['Сезонность']);
+    const model = resolveCanonicalTyreModel(normalizeModelText(tyre['Модель']), {
+      brand: normalizedBrand,
+      season,
+    }).display;
     const loadIndex = parseIndexLoad(tyre['Индекс нагрузки']).trim();
     const speedIndex = parseIndexSpeed(tyre['Индекс скорости']).trim();
     const profile = tyre['Высота'];
@@ -68,7 +64,7 @@ export const transformTyres = (rawData, storeId) => {
     
 
     // Новый title: бренд + модель + индекс нагрузки и скорости
-    const title = `${normalizedBrand} ${model ?? ''} ${loadIndex}${speedIndex}`.replace(/\s+/g, ' ').trim();
+    const title = `${normalizedBrand ?? ''} ${model ?? ''} ${loadIndex}${speedIndex}`.replace(/\s+/g, ' ').trim();
 
     // sizeTitle: ширина/профиль + диаметр (например, "205/55R16")
     let sizeTitle = '';
@@ -109,12 +105,6 @@ const parseNumber = (value) => {
 const parseDIA = (dia) => parseNumber(dia);
 
 const parsePCD = (pcd) => parseNumber(pcd);
-
-const normalizeDiscBrand = (brand) => (
-  String(brand).trim() === 'Accuride Wheels' ? 'ACCURIDE' : 
-  String(brand).trim() === 'SKAD' ? 'SCAD' : 
-  brand
-);
 
 /** When raw «Тип диска» is empty — stamped brands → Штампованный, else Литой. */
 const STAMPED_DISC_BRANDS = new Set([
@@ -158,7 +148,7 @@ export const transformDiscs = (rawData, storeId) => {
 
   return discsData.map((disc) => {
     const code = disc['Код'];
-    const brand = normalizeDiscBrand(disc['Бренд']);
+    const brand = resolveCanonicalBrand(disc['Бренд']).display;
     const model = normalizeModelText(disc['Модель']);
     const width = disc['Ширина'];
     const diameter = parseDiameter(disc['Диаметр']);
@@ -173,7 +163,7 @@ export const transformDiscs = (rawData, storeId) => {
     const amount = disc['Количество'];
 
     // Создаем title из бренда и модели
-    const title = `${brand} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
+    const title = `${brand ?? ''} ${model ?? ''}`.replace(/\s+/g, ' ').trim();
     const sizeTitle = `${diameter} / ${width}J PCD ${pn}x${pcd} ET ${et} ЦО ${dia}`;
 
     return {
