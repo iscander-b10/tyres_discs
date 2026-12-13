@@ -1,8 +1,9 @@
 /**
- * Список уникальных model в каталоге (после transformers) по бренду и сезону.
+ * Список уникальных model по бренду и сезону.
  *
  *   node scripts/list-brand-tyre-models.mjs Ikon s
  *   node scripts/list-brand-tyre-models.mjs "Nokian Tyres" w false
+ *   node scripts/list-brand-tyre-models.mjs --raw Yokohama s
  */
 
 import { spawnSync } from 'node:child_process';
@@ -13,8 +14,19 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const entry = path.join(__dirname, 'list-brand-tyre-models', 'entry.js');
-const outfile = path.join(__dirname, 'list-brand-tyre-models', '.bundle.cjs');
+const argv = process.argv.slice(2);
+const rawMode = argv[0] === '--raw';
+const bundleArgs = rawMode ? argv.slice(1) : argv;
+const entry = path.join(
+  __dirname,
+  'list-brand-tyre-models',
+  rawMode ? 'raw-entry.js' : 'entry.js'
+);
+const outfile = path.join(
+  __dirname,
+  'list-brand-tyre-models',
+  rawMode ? '.raw-bundle.cjs' : '.bundle.cjs'
+);
 
 function parseEnvFile(filePath) {
   const map = {};
@@ -78,7 +90,7 @@ await esbuild.build({
   logLevel: 'error',
 });
 
-const result = spawnSync(process.execPath, [outfile, ...process.argv.slice(2)], {
+const result = spawnSync(process.execPath, [outfile, ...bundleArgs], {
   cwd: root,
   env: process.env,
   encoding: 'utf8',

@@ -100,7 +100,16 @@ describe('finalizeTyreIdentity', () => {
     ).toMatchObject({
       loadIndex: '88',
       speedIndex: 'H',
-      title: 'Ikon Character Eco 88H',
+      title: 'Ikon Character Eco 88H год',
     });
+
+    const withYear = finalizeTyreIdentity({
+      brand: 'Ikon',
+      model: 'Character Eco',
+      season: 's',
+      title: 'Ikon Character Eco 88H год',
+    });
+    expect(finalizeTyreIdentity(withYear)).toEqual(withYear);
+    expect(withYear.sizeTitle).toBeUndefined();
   });
 });

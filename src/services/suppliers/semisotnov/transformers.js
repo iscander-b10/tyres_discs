@@ -2,10 +2,7 @@ import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTrans
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 import { runflatFromSemisotnovTyreRow } from '../shared/runflatFromSupplierText';
-import {
-  extractLoadSpeedFromTitle,
-  normalizeModelText,
-} from '../shared/deriveModel';
+import { normalizeModelText } from '../shared/deriveModel';
 
 /** Metric + flotation sizes: 205/55R16, 175/80-16, 31x10.5R15, 31*10.5-15. */
 const parseTyreSize = (sizeStr) => {
@@ -53,7 +50,11 @@ const stripTyreNoise = (str) => {
   let result = String(str ?? '');
 
   result = result.replace(TYRE_SIZE_IN_TEXT_RE, ' ');
-  result = result.replace(/\s*(?:шип\.?|нешипуемая\.?)\s*/gi, ' ');
+  result = result.replace(/(?:^|\s)нешипуемая\.?(?=\s|$)/gi, ' ');
+  // «шип» внутри «шипа» раньше оставлял «без а» и прятал индекс.
+  result = result.replace(/(?:^|\s)без\s+шипа?(?=\s|$)/gi, ' ');
+  result = result.replace(/(?:^|\s)шип\.?(?=\s|$)/gi, ' ');
+  result = result.replace(/(?:^|\s)б\s*[\/\\]\s*к\.?(?=\s|$)/gi, ' ');
   result = result.replace(/\(\s*кам\.?\s*\)/gi, ' ');
   result = result.replace(/(?:^|\s)кам\.(?=\s|$)/gi, ' ');
   // Duplicate brand in parentheses, e.g. (BFGoodrich)
@@ -89,23 +90,49 @@ const cleanTyreModelCandidate = (text, brand) => {
     )
     .trim();
   rest = rest.replace(/(?:^|\s)кам\.$/iu, '').trim();
-  const { rest: withoutIdx } = extractLoadSpeedFromTitle(rest);
-  rest = withoutIdx.replace(/\s+/g, ' ').trim();
+  // RF — метка runflat, не часть кода (V105S RF). RF11 / RF10 не трогаем.
+  rest = rest.replace(/(?:^|\s)RF$/i, '').trim();
+  rest = rest.replace(/\s+/g, ' ').trim();
   return normalizeModelText(rest);
+};
+
+/**
+ * Индекс в прайсе Семисотнова — отдельный токен в Наименование (91H, 118/115Q),
+ * обычно после модели. Код модели (V105S, AE51H, 830P) этим токеном не является:
+ * он либо не начинается с цифр, либо перед настоящим индексом стоит ещё один.
+ * Хвост после индекса (RF, XL, Белая надпись, 8PR, год) не мешает.
+ * Т → T, Н → H. Нет ни нагрузки, ни скорости — пусто, второе значение не выдумывается.
+ */
+const LOAD_SPEED_TOKEN_RE = /^(\d{2,3}(?:\/\d{2,3})?)([A-Za-zА-Яа-яЁё])$/u;
+
+const normalizeSpeedLetter = (letter) => {
+  const ch = String(letter || '');
+  if (ch === 'Т' || ch === 'т') return 'T';
+  if (ch === 'Н' || ch === 'н') return 'H';
+  if (!/^[A-Za-z]$/.test(ch)) return '';
+  return ch.toUpperCase();
+};
+
+const extractIndicesFromName = (name) => {
+  const stripped = stripTyreNoise(name);
+  const tokens = stripped.split(/\s+/).filter(Boolean);
+  for (let i = tokens.length - 1; i >= 0; i -= 1) {
+    const match = tokens[i].match(LOAD_SPEED_TOKEN_RE);
+    if (!match) continue;
+    const letter = normalizeSpeedLetter(match[2]);
+    if (!letter) continue;
+    const rest = [...tokens.slice(0, i), ...tokens.slice(i + 1)].join(' ');
+    return { indices: `${match[1]}${letter}`, rest };
+  }
+  return { indices: '', rest: stripped };
 };
 
 const pickTyreModel = (rawModel, nameForModel, brand) => {
   const fromRaw = cleanTyreModelCandidate(rawModel, brand);
   const fromName = cleanTyreModelCandidate(nameForModel, brand);
 
+  // Поле Модель — код из прайса. Хвост Наименование добавляет б/к, XL, страну, OE.
   if (fromRaw && !/^\d+(?:[.,]\d+)?\s*[\/x*\-]/u.test(fromRaw)) {
-    if (
-      fromName
-      && fromName.length > fromRaw.length + 2
-      && fromName.toLowerCase().includes(fromRaw.toLowerCase())
-    ) {
-      return fromName;
-    }
     return fromRaw;
   }
   return fromName || fromRaw;
@@ -136,9 +163,7 @@ export const transformTyres = (rawData, storeId) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.Бренд).display;
     const keepYear = hasYearMarker(tyre.Наименование);
 
-    const nameStripped = stripTyreNoise(tyre.Наименование);
-    const { indices, rest: nameWithoutIndices } = extractLoadSpeedFromTitle(nameStripped);
-    const nameForModel = nameWithoutIndices;
+    const { indices, rest: nameForModel } = extractIndicesFromName(tyre.Наименование);
 
     const season = parseSeason(tyre.Лето);
     const model = resolveCanonicalTyreModel(

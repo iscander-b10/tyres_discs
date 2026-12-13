@@ -32635,6 +32635,424 @@ var require_xlsx = __commonJS({
   }
 });
 
+// src/services/suppliers/shared/brandCanonical.js
+var BRAND_CANON = [
+  { key: "kama", display: "\u041A\u0430\u043C\u0430", aliases: ["KAMA", "\u041A\u0430\u043C\u0430 \u0415\u0432\u0440\u043E"] },
+  { key: "viatti", display: "Viatti", aliases: [] },
+  { key: "tunga", display: "Tunga", aliases: [] },
+  { key: "cordiant", display: "Cordiant", aliases: [] },
+  { key: "belshina", display: "Belshina", aliases: ["\u0411\u0415\u041B\u0428\u0418\u041D\u0410"] },
+  { key: "voltyre", display: "Voltyre", aliases: ["\u0412\u043E\u043B\u0442\u0430\u0438\u0440"] },
+  { key: "altaishina", display: "\u0410\u043B\u0442\u0430\u0439\u0448\u0438\u043D\u0430", aliases: ["\u0410\u0428\u041A", "\u0410\u043B\u0442\u0430\u0439"] },
+  { key: "kirovskiy shz", display: "\u041A\u0438\u0440\u043E\u0432\u0441\u043A\u0438\u0439 \u0428\u0417", aliases: [] },
+  { key: "rosava", display: "Rosava", aliases: [] },
+  { key: "ikon", display: "Ikon", aliases: ["IKON TYRES"] },
+  { key: "pirelli", display: "Pirelli", aliases: [] },
+  { key: "formula", display: "Formula", aliases: ["Pirelli Formula"] },
+  { key: "gislaved", display: "Gislaved", aliases: [] },
+  { key: "nokian tyres", display: "Nokian Tyres", aliases: [] },
+  { key: "torero", display: "Torero", aliases: [] },
+  { key: "kumho", display: "Kumho", aliases: [] },
+  { key: "hankook", display: "Hankook", aliases: [] },
+  { key: "michelin", display: "Michelin", aliases: [] },
+  { key: "bridgestone", display: "Bridgestone", aliases: [] },
+  { key: "continental", display: "Continental", aliases: [] },
+  { key: "goodyear", display: "Goodyear", aliases: [] },
+  { key: "yokohama", display: "Yokohama", aliases: [] },
+  { key: "bfgoodrich", display: "BFGoodrich", aliases: [] },
+  { key: "dunlop", display: "Dunlop", aliases: [] },
+  { key: "marshal", display: "Marshal", aliases: [] },
+  { key: "laufenn", display: "Laufenn", aliases: ["Hankook Laufenn"] },
+  { key: "matador", display: "Matador", aliases: [] },
+  { key: "roadstone", display: "Roadstone", aliases: [] },
+  { key: "tigar", display: "Tigar", aliases: [] },
+  { key: "toyo", display: "Toyo", aliases: [] },
+  { key: "nexen", display: "Nexen", aliases: [] },
+  { key: "petlas", display: "Petlas", aliases: [] },
+  { key: "hifly", display: "Hifly", aliases: [] },
+  { key: "roadx", display: "RoadX", aliases: ["Sailun RoadX"] },
+  { key: "linglong leao", display: "LingLong Leao", aliases: ["LEAO", "LingLong"] },
+  { key: "kavir", display: "Kavir", aliases: ["KAVIR TIRE"] },
+  { key: "contyre", display: "Contyre", aliases: [] },
+  { key: "atlander", display: "Atlander", aliases: [] },
+  { key: "roadmarch", display: "Roadmarch", aliases: [] },
+  { key: "roadcruza", display: "Roadcruza", aliases: [] },
+  { key: "bars", display: "Bars", aliases: [] },
+  { key: "nortec", display: "NorTec", aliases: [] },
+  { key: "powertrac", display: "Powertrac", aliases: [] },
+  { key: "westlake", display: "Westlake", aliases: [] },
+  { key: "goodride", display: "Goodride", aliases: [] },
+  { key: "tracmax", display: "Tracmax", aliases: [] },
+  { key: "blackarrow", display: "Blackarrow", aliases: [] },
+  { key: "royal black", display: "Royal Black", aliases: [] },
+  { key: "yazd", display: "Yazd", aliases: [] },
+  { key: "trebl", display: "TREBL", aliases: [] },
+  { key: "neo", display: "NEO", aliases: [] },
+  { key: "scad", display: "SCAD", aliases: ["\u0441\u043A\u0430\u0434", "skad", "skad original"] },
+  { key: "alcasta", display: "Alcasta", aliases: [] },
+  { key: "asterro", display: "Asterro", aliases: [] },
+  { key: "carwel", display: "Carwel", aliases: [] },
+  { key: "khomen wheels", display: "Khomen Wheels", aliases: ["khomen"] },
+  { key: "k&k", display: "K&K", aliases: ["\u043A\u0438\u043A", "k&amp;k"] },
+  { key: "ifree", display: "iFree", aliases: [] },
+  { key: "accuride", display: "ACCURIDE", aliases: ["Accuride Wheels"] },
+  { key: "d&p", display: "D&P", aliases: ["d&amp;p"] },
+  { key: "kronprinz", display: "Kronprinz", aliases: [] },
+  { key: "mefro", display: "MEFRO (\u0410\u043A\u043A\u0443\u0440\u0430\u0439\u0434/KRONPRINZ)", aliases: ["mefro"] },
+  { key: "lemmerz", display: "Lemmerz", aliases: [] },
+  { key: "yamato segun", display: "Yamato Segun", aliases: [] }
+];
+var collapseSpaces = (value) => value.trim().replace(/\s+/g, " ");
+var emptyBrand = () => ({ key: null, display: null, known: false });
+var aliasIndex = /* @__PURE__ */ new Map();
+for (const entry of BRAND_CANON) {
+  const tokens = [entry.display, ...entry.aliases];
+  for (const token of tokens) {
+    const folded = collapseSpaces(String(token)).toLowerCase();
+    const prev = aliasIndex.get(folded);
+    if (prev && prev.key !== entry.key) {
+      throw new Error(
+        `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u0431\u0440\u0435\u043D\u0434\u0430 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
+      );
+    }
+    aliasIndex.set(folded, entry);
+  }
+}
+function resolveCanonicalBrand(rawBrand) {
+  if (typeof rawBrand !== "string") {
+    return emptyBrand();
+  }
+  const trimmed = collapseSpaces(rawBrand);
+  if (!trimmed) {
+    return emptyBrand();
+  }
+  const entry = aliasIndex.get(trimmed.toLowerCase());
+  if (entry) {
+    return { key: entry.key, display: entry.display, known: true };
+  }
+  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
+}
+
+// src/services/suppliers/shared/modelCanonical.js
+var collapseSpaces2 = (value) => value.trim().replace(/\s+/g, " ");
+var emptyModel = () => ({ key: null, display: null, known: false });
+var IKON_SUMMER_TYRE_MODELS = [
+  { key: "autograph aqua 3", display: "Autograph Aqua 3", aliases: [] },
+  { key: "autograph aqua 3 suv", display: "Autograph Aqua 3 SUV", aliases: [] },
+  {
+    key: "autograph eco 3",
+    display: "Autograph Eco 3",
+    aliases: ["Tyres Autograph Eco 3"]
+  },
+  { key: "autograph eco c3", display: "Autograph Eco C3", aliases: [] },
+  {
+    key: "autograph eco c3 (2023-2024)",
+    display: "Autograph Eco C3 (2023-2024)",
+    aliases: []
+  },
+  { key: "autograph eco c4", display: "Autograph Eco C4", aliases: [] },
+  {
+    key: "autograph ultra 2",
+    display: "Autograph Ultra 2",
+    aliases: ["Tyres Autograph Ultra 2"]
+  },
+  {
+    key: "autograph ultra 2 suv",
+    display: "Autograph Ultra 2 SUV",
+    aliases: ["Tyres Autograph Ultra 2 SUV"]
+  },
+  { key: "autograph ultra 5", display: "Autograph Ultra 5", aliases: [] },
+  { key: "autograph ultra 5 suv", display: "Autograph Ultra 5 SUV", aliases: [] },
+  {
+    key: "character aqua suv",
+    display: "Character Aqua SUV",
+    aliases: [
+      "Character Aqua SUV (Nordman S2 SUV)",
+      "Tyres Character Aqua SUV"
+    ]
+  },
+  {
+    key: "character eco",
+    display: "Character Eco",
+    aliases: ["Character Eco (Nordman SX3)", "Tyres Character Eco"]
+  },
+  {
+    key: "character eco c2",
+    display: "Character Eco C2",
+    aliases: ["Tyres Character Eco C2"]
+  },
+  {
+    key: "character ultra",
+    display: "Character Ultra",
+    aliases: ["Character Ultra (Nordman SZ2)", "Tyres Character Ultra"]
+  },
+  { key: "character ultra 2", display: "Character Ultra 2", aliases: [] },
+  { key: "character ultra 2 suv", display: "Character Ultra 2 SUV", aliases: [] },
+  {
+    key: "magnetar a/t",
+    display: "Magnetar A/T",
+    aliases: ["Magnetar AT", "Magnetar A/t Lt"]
+  },
+  {
+    key: "nordman s2 suv",
+    display: "Nordman S2 SUV",
+    aliases: [
+      "Nordman S2 SUV (Character Aqua SUV)",
+      "Tyres Nordman S2 SUV",
+      "Nordman S2 Suv 2024\u0433"
+    ]
+  },
+  { key: "nordman sc", display: "Nordman SC", aliases: [] },
+  {
+    key: "nordman sx3",
+    display: "Nordman SX3",
+    aliases: [
+      "Nordman SX3 (Character Eco)",
+      "Tyres Nordman SX3",
+      "Nordman Sx3 23-24\u0433"
+    ]
+  },
+  {
+    key: "nordman sz2",
+    display: "Nordman SZ2",
+    aliases: [
+      "Nordman SZ2 (Character Ultra)",
+      "Tyres Nordman SZ2",
+      "Nordman Sz2 23-24\u0433"
+    ]
+  }
+];
+var IKON_WINTER_TYRE_MODELS = [
+  { key: "autograph ice 10", display: "Autograph Ice 10", aliases: [] },
+  { key: "autograph ice 10 suv", display: "Autograph Ice 10 SUV", aliases: [] },
+  { key: "autograph ice 9", display: "Autograph Ice 9", aliases: [] },
+  { key: "autograph ice 9 suv", display: "Autograph Ice 9 SUV", aliases: [] },
+  { key: "autograph ice c3", display: "Autograph Ice C3", aliases: [] },
+  { key: "autograph ice c4", display: "Autograph Ice C4", aliases: [] },
+  { key: "autograph ice lt3", display: "Autograph Ice LT3", aliases: [] },
+  { key: "autograph ice lt4", display: "Autograph Ice LT4", aliases: [] },
+  { key: "autograph snow 3", display: "Autograph Snow 3", aliases: [] },
+  { key: "autograph snow 3 suv", display: "Autograph Snow 3 SUV", aliases: [] },
+  { key: "autograph snow 5", display: "Autograph Snow 5", aliases: [] },
+  { key: "autograph snow 5 suv", display: "Autograph Snow 5 SUV", aliases: [] },
+  { key: "autograph snow c3", display: "Autograph Snow C3", aliases: [] },
+  { key: "autograph snow c4", display: "Autograph Snow C4", aliases: [] },
+  {
+    key: "character ice 5",
+    display: "Character Ice 5",
+    aliases: ["Character Ice 5 (Nordman 5)"]
+  },
+  {
+    key: "character ice 7",
+    display: "Character Ice 7",
+    aliases: ["Character Ice 7 (Nordman 7)"]
+  },
+  {
+    key: "character ice 7 suv",
+    display: "Character Ice 7 SUV",
+    aliases: ["Character Ice 7 SUV (Nordman 7 SUV)"]
+  },
+  {
+    key: "character ice 8",
+    display: "Character Ice 8",
+    aliases: ["Character Ice 8 (Nordman 8)"]
+  },
+  {
+    key: "character ice 8 suv",
+    display: "Character Ice 8 SUV",
+    aliases: ["Character Ice 8 SUV (Nordman 8 SUV)"]
+  },
+  { key: "character ice c2", display: "Character Ice C2", aliases: [] },
+  {
+    key: "character snow 2",
+    display: "Character Snow 2",
+    aliases: ["Character Snow 2 (Nordman RS2)"]
+  },
+  {
+    key: "character snow 2 suv",
+    display: "Character Snow 2 SUV",
+    aliases: ["Character Snow 2 SUV (Nordman RS2 SUV)"]
+  },
+  { key: "nordman 5", display: "Nordman 5", aliases: [] },
+  {
+    key: "nordman 7",
+    display: "Nordman 7",
+    aliases: ["Nordman 7 (Character Ice 7)"]
+  },
+  {
+    key: "nordman 7 suv",
+    display: "Nordman 7 SUV",
+    aliases: ["Nordman 7 SUV (Character Ice 7 SUV)"]
+  },
+  {
+    key: "nordman 8",
+    display: "Nordman 8",
+    aliases: ["Nordman 8 (Character Ice 8)"]
+  },
+  {
+    key: "nordman 8 suv",
+    display: "Nordman 8 SUV",
+    aliases: ["Nordman 8 SUV (Character Ice 8 SUV)"]
+  },
+  {
+    key: "nordman rs2",
+    display: "Nordman RS2",
+    aliases: ["Nordman RS2 (Character Snow 2)"]
+  },
+  {
+    key: "nordman rs2 suv",
+    display: "Nordman RS2 SUV",
+    aliases: ["Nordman RS2 SUV (Character Snow 2 SUV)"]
+  }
+];
+function buildAliasIndex(entries) {
+  const index = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const tokens = [entry.display, ...entry.aliases];
+    for (const token of tokens) {
+      const folded = collapseSpaces2(String(token)).toLowerCase();
+      const prev = index.get(folded);
+      if (prev && prev.key !== entry.key) {
+        throw new Error(
+          `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
+        );
+      }
+      index.set(folded, entry);
+    }
+  }
+  return index;
+}
+var ikonSummerTyreIndex = buildAliasIndex(IKON_SUMMER_TYRE_MODELS);
+var ikonWinterTyreIndex = buildAliasIndex(IKON_WINTER_TYRE_MODELS);
+function normalizeSeason(season) {
+  if (season == null || season === "") return "";
+  return collapseSpaces2(String(season)).toLowerCase();
+}
+function lookupIkonEntry(trimmed, season) {
+  const folded = trimmed.toLowerCase();
+  const s = normalizeSeason(season);
+  if (s === "w") {
+    return ikonWinterTyreIndex.get(folded);
+  }
+  if (s === "s") {
+    return ikonSummerTyreIndex.get(folded);
+  }
+  return ikonSummerTyreIndex.get(folded) ?? ikonWinterTyreIndex.get(folded);
+}
+function passthrough(rawModel) {
+  if (rawModel == null || rawModel === "") {
+    return emptyModel();
+  }
+  const trimmed = collapseSpaces2(String(rawModel));
+  if (!trimmed) {
+    return emptyModel();
+  }
+  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
+}
+function resolveCanonicalTyreModel(rawModel, { brand, season } = {}) {
+  if (rawModel == null || rawModel === "") {
+    return emptyModel();
+  }
+  if (typeof rawModel !== "string") {
+    return emptyModel();
+  }
+  const brandDisplay = brand != null ? collapseSpaces2(String(brand)) : "";
+  if (brandDisplay !== "Ikon") {
+    return passthrough(rawModel);
+  }
+  const trimmed = collapseSpaces2(rawModel);
+  if (!trimmed) {
+    return emptyModel();
+  }
+  const entry = lookupIkonEntry(trimmed, season);
+  if (entry) {
+    return { key: entry.key, display: entry.display, known: true };
+  }
+  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
+}
+
+// src/catalog/core/resolveCatalogIndices.js
+var hasText = (value) => value != null && String(value).trim() !== "";
+var pickText = (...values) => {
+  for (const value of values) {
+    if (hasText(value)) return String(value).trim();
+  }
+  return null;
+};
+var TITLE_INDEX_RE = /(\d{2,3}(?:\/\d{2,3})?)([A-Za-z])\s*$/;
+var deriveIndicesFromTitle = (title) => {
+  const match = String(title || "").match(TITLE_INDEX_RE);
+  if (!match) return { loadIndex: null, speedIndex: null };
+  return {
+    loadIndex: match[1],
+    speedIndex: match[2].toUpperCase()
+  };
+};
+var resolveCatalogLoadIndex = (item) => {
+  if (!item) return null;
+  const explicit = pickText(item.loadIndex, item.load_index, item.indexLoad);
+  if (explicit) return explicit;
+  const combined = pickText(item.load_speed_index, item.loadSpeedIndex);
+  if (combined) {
+    const match = combined.match(TITLE_INDEX_RE);
+    if (match) return match[1];
+    const digits = combined.match(/\d{2,3}(?:\/\d{2,3})?/);
+    if (digits) return digits[0];
+  }
+  return deriveIndicesFromTitle(item.title).loadIndex;
+};
+var resolveCatalogSpeedIndex = (item) => {
+  if (!item) return null;
+  const explicit = pickText(item.speedIndex, item.speed_index, item.indexSpeed);
+  if (explicit) return explicit;
+  const combined = pickText(item.load_speed_index, item.loadSpeedIndex);
+  if (combined) {
+    const match = combined.match(TITLE_INDEX_RE);
+    if (match) return match[2].toUpperCase();
+    const letter = combined.match(/[A-Za-z]\s*$/);
+    if (letter) return letter[0].trim().toUpperCase();
+  }
+  return deriveIndicesFromTitle(item.title).speedIndex;
+};
+
+// src/services/suppliers/shared/finalizeTyreIdentity.js
+var TRAILING_YEAR_WORD = /\s+год\s*$/i;
+function indexReadSource(item) {
+  const title = typeof item.title === "string" ? item.title : "";
+  const stripped = title.replace(TRAILING_YEAR_WORD, "").trim();
+  if (!title || stripped === title.trim()) return item;
+  return { ...item, title: stripped };
+}
+function catalogTyreTitle(brand, model, loadIndex, speedIndex) {
+  const parts = [brand, model].filter(
+    (part) => typeof part === "string" && part.trim()
+  );
+  const load = typeof loadIndex === "string" ? loadIndex.trim() : "";
+  const speed = typeof speedIndex === "string" ? speedIndex.trim() : "";
+  const tail = `${load}${speed}`;
+  if (tail) parts.push(tail);
+  return parts.join(" ");
+}
+function finalizeTyreIdentity(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+  const brand = resolveCanonicalBrand(item.brand).display;
+  const model = resolveCanonicalTyreModel(item.model, {
+    brand,
+    season: item.season
+  }).display;
+  const indexSource = indexReadSource(item);
+  const loadIndex = resolveCatalogLoadIndex(indexSource);
+  const speedIndex = resolveCatalogSpeedIndex(indexSource);
+  return {
+    ...item,
+    brand,
+    model,
+    loadIndex,
+    speedIndex,
+    title: catalogTyreTitle(brand, model, loadIndex, speedIndex)
+  };
+}
+
 // yandex/catalog-sync/node_modules/fast-xml-parser/src/util.js
 var nameStartChar = ":A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD";
 var nameChar = nameStartChar + "\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040";
@@ -36856,106 +37274,8 @@ var calculateSellingPrice = (price, margin) => {
   return Math.round(sellingPrice);
 };
 
-// src/services/suppliers/shared/brandCanonical.js
-var BRAND_CANON = [
-  { key: "kama", display: "\u041A\u0430\u043C\u0430", aliases: ["KAMA", "\u041A\u0430\u043C\u0430 \u0415\u0432\u0440\u043E"] },
-  { key: "viatti", display: "Viatti", aliases: [] },
-  { key: "tunga", display: "Tunga", aliases: [] },
-  { key: "cordiant", display: "Cordiant", aliases: [] },
-  { key: "belshina", display: "Belshina", aliases: ["\u0411\u0415\u041B\u0428\u0418\u041D\u0410"] },
-  { key: "voltyre", display: "Voltyre", aliases: ["\u0412\u043E\u043B\u0442\u0430\u0438\u0440"] },
-  { key: "altaishina", display: "\u0410\u043B\u0442\u0430\u0439\u0448\u0438\u043D\u0430", aliases: ["\u0410\u0428\u041A", "\u0410\u043B\u0442\u0430\u0439"] },
-  { key: "kirovskiy shz", display: "\u041A\u0438\u0440\u043E\u0432\u0441\u043A\u0438\u0439 \u0428\u0417", aliases: [] },
-  { key: "rosava", display: "Rosava", aliases: [] },
-  { key: "ikon", display: "Ikon", aliases: ["IKON TYRES"] },
-  { key: "pirelli", display: "Pirelli", aliases: [] },
-  { key: "formula", display: "Formula", aliases: ["Pirelli Formula"] },
-  { key: "gislaved", display: "Gislaved", aliases: [] },
-  { key: "nokian tyres", display: "Nokian Tyres", aliases: [] },
-  { key: "torero", display: "Torero", aliases: [] },
-  { key: "kumho", display: "Kumho", aliases: [] },
-  { key: "hankook", display: "Hankook", aliases: [] },
-  { key: "michelin", display: "Michelin", aliases: [] },
-  { key: "bridgestone", display: "Bridgestone", aliases: [] },
-  { key: "continental", display: "Continental", aliases: [] },
-  { key: "goodyear", display: "Goodyear", aliases: [] },
-  { key: "yokohama", display: "Yokohama", aliases: [] },
-  { key: "bfgoodrich", display: "BFGoodrich", aliases: [] },
-  { key: "dunlop", display: "Dunlop", aliases: [] },
-  { key: "marshal", display: "Marshal", aliases: [] },
-  { key: "laufenn", display: "Laufenn", aliases: ["Hankook Laufenn"] },
-  { key: "matador", display: "Matador", aliases: [] },
-  { key: "roadstone", display: "Roadstone", aliases: [] },
-  { key: "tigar", display: "Tigar", aliases: [] },
-  { key: "toyo", display: "Toyo", aliases: [] },
-  { key: "nexen", display: "Nexen", aliases: [] },
-  { key: "petlas", display: "Petlas", aliases: [] },
-  { key: "hifly", display: "Hifly", aliases: [] },
-  { key: "roadx", display: "RoadX", aliases: ["Sailun RoadX"] },
-  { key: "linglong leao", display: "LingLong Leao", aliases: ["LEAO", "LingLong"] },
-  { key: "kavir", display: "Kavir", aliases: ["KAVIR TIRE"] },
-  { key: "contyre", display: "Contyre", aliases: [] },
-  { key: "atlander", display: "Atlander", aliases: [] },
-  { key: "roadmarch", display: "Roadmarch", aliases: [] },
-  { key: "roadcruza", display: "Roadcruza", aliases: [] },
-  { key: "bars", display: "Bars", aliases: [] },
-  { key: "nortec", display: "NorTec", aliases: [] },
-  { key: "powertrac", display: "Powertrac", aliases: [] },
-  { key: "westlake", display: "Westlake", aliases: [] },
-  { key: "goodride", display: "Goodride", aliases: [] },
-  { key: "tracmax", display: "Tracmax", aliases: [] },
-  { key: "blackarrow", display: "Blackarrow", aliases: [] },
-  { key: "royal black", display: "Royal Black", aliases: [] },
-  { key: "yazd", display: "Yazd", aliases: [] },
-  { key: "trebl", display: "TREBL", aliases: [] },
-  { key: "neo", display: "NEO", aliases: [] },
-  { key: "scad", display: "SCAD", aliases: ["\u0441\u043A\u0430\u0434", "skad", "skad original"] },
-  { key: "alcasta", display: "Alcasta", aliases: [] },
-  { key: "asterro", display: "Asterro", aliases: [] },
-  { key: "carwel", display: "Carwel", aliases: [] },
-  { key: "khomen wheels", display: "Khomen Wheels", aliases: ["khomen"] },
-  { key: "k&k", display: "K&K", aliases: ["\u043A\u0438\u043A", "k&amp;k"] },
-  { key: "ifree", display: "iFree", aliases: [] },
-  { key: "accuride", display: "ACCURIDE", aliases: ["Accuride Wheels"] },
-  { key: "d&p", display: "D&P", aliases: ["d&amp;p"] },
-  { key: "kronprinz", display: "Kronprinz", aliases: [] },
-  { key: "mefro", display: "MEFRO (\u0410\u043A\u043A\u0443\u0440\u0430\u0439\u0434/KRONPRINZ)", aliases: ["mefro"] },
-  { key: "lemmerz", display: "Lemmerz", aliases: [] },
-  { key: "yamato segun", display: "Yamato Segun", aliases: [] }
-];
-var collapseSpaces = (value) => value.trim().replace(/\s+/g, " ");
-var emptyBrand = () => ({ key: null, display: null, known: false });
-var aliasIndex = /* @__PURE__ */ new Map();
-for (const entry of BRAND_CANON) {
-  const tokens = [entry.display, ...entry.aliases];
-  for (const token of tokens) {
-    const folded = collapseSpaces(String(token)).toLowerCase();
-    const prev = aliasIndex.get(folded);
-    if (prev && prev.key !== entry.key) {
-      throw new Error(
-        `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u0431\u0440\u0435\u043D\u0434\u0430 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
-      );
-    }
-    aliasIndex.set(folded, entry);
-  }
-}
-function resolveCanonicalBrand(rawBrand) {
-  if (typeof rawBrand !== "string") {
-    return emptyBrand();
-  }
-  const trimmed = collapseSpaces(rawBrand);
-  if (!trimmed) {
-    return emptyBrand();
-  }
-  const entry = aliasIndex.get(trimmed.toLowerCase());
-  if (entry) {
-    return { key: entry.key, display: entry.display, known: true };
-  }
-  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
-}
-
 // src/services/suppliers/shared/deriveModel.js
-var TITLE_INDEX_RE = /(\d{2,3}(?:\/\d{2,3})?)([A-Za-zА-Яа-яЁё])\s*$/u;
+var TITLE_INDEX_RE2 = /(\d{2,3}(?:\/\d{2,3})?)([A-Za-zА-Яа-яЁё])\s*$/u;
 var normalizeSpeedLetter = (letter) => {
   const ch = String(letter || "");
   if (ch === "\u0422" || ch === "\u0442") return "T";
@@ -36965,7 +37285,7 @@ var normalizeSpeedLetter = (letter) => {
 var extractLoadSpeedFromTitle = (title) => {
   const str = String(title || "").trim();
   if (!str) return { indices: "", rest: "" };
-  const match = str.match(TITLE_INDEX_RE);
+  const match = str.match(TITLE_INDEX_RE2);
   if (!match) return { indices: "", rest: str };
   const letter = normalizeSpeedLetter(match[2]);
   if (!letter) return { indices: "", rest: str };
@@ -36989,145 +37309,6 @@ var joinBrandAndModel = (brand, model) => {
   }
   return `${brandStr} ${modelStr}`;
 };
-
-// src/services/suppliers/shared/modelCanonical.js
-var collapseSpaces2 = (value) => value.trim().replace(/\s+/g, " ");
-var emptyModel = () => ({ key: null, display: null, known: false });
-var IKON_TYRE_MODELS = [
-  { key: "autograph aqua 3", display: "Autograph Aqua 3", aliases: [] },
-  { key: "autograph aqua 3 suv", display: "Autograph Aqua 3 SUV", aliases: [] },
-  {
-    key: "autograph eco 3",
-    display: "Autograph Eco 3",
-    aliases: ["Tyres Autograph Eco 3"]
-  },
-  { key: "autograph eco c3", display: "Autograph Eco C3", aliases: [] },
-  {
-    key: "autograph eco c3 (2023-2024)",
-    display: "Autograph Eco C3 (2023-2024)",
-    aliases: []
-  },
-  { key: "autograph eco c4", display: "Autograph Eco C4", aliases: [] },
-  {
-    key: "autograph ultra 2",
-    display: "Autograph Ultra 2",
-    aliases: ["Tyres Autograph Ultra 2"]
-  },
-  {
-    key: "autograph ultra 2 suv",
-    display: "Autograph Ultra 2 SUV",
-    aliases: ["Tyres Autograph Ultra 2 SUV"]
-  },
-  { key: "autograph ultra 5", display: "Autograph Ultra 5", aliases: [] },
-  { key: "autograph ultra 5 suv", display: "Autograph Ultra 5 SUV", aliases: [] },
-  {
-    key: "character aqua suv",
-    display: "Character Aqua SUV",
-    aliases: [
-      "Character Aqua SUV (Nordman S2 SUV)",
-      "Tyres Character Aqua SUV"
-    ]
-  },
-  {
-    key: "character eco",
-    display: "Character Eco",
-    aliases: ["Character Eco (Nordman SX3)", "Tyres Character Eco"]
-  },
-  {
-    key: "character eco c2",
-    display: "Character Eco C2",
-    aliases: ["Tyres Character Eco C2"]
-  },
-  {
-    key: "character ultra",
-    display: "Character Ultra",
-    aliases: ["Character Ultra (Nordman SZ2)", "Tyres Character Ultra"]
-  },
-  { key: "character ultra 2", display: "Character Ultra 2", aliases: [] },
-  { key: "character ultra 2 suv", display: "Character Ultra 2 SUV", aliases: [] },
-  {
-    key: "magnetar a/t",
-    display: "Magnetar A/T",
-    aliases: ["Magnetar AT", "Magnetar A/t Lt"]
-  },
-  {
-    key: "nordman s2 suv",
-    display: "Nordman S2 SUV",
-    aliases: [
-      "Nordman S2 SUV (Character Aqua SUV)",
-      "Tyres Nordman S2 SUV",
-      "Nordman S2 Suv 2024\u0433"
-    ]
-  },
-  { key: "nordman sc", display: "Nordman SC", aliases: [] },
-  {
-    key: "nordman sx3",
-    display: "Nordman SX3",
-    aliases: [
-      "Nordman SX3 (Character Eco)",
-      "Tyres Nordman SX3",
-      "Nordman Sx3 23-24\u0433"
-    ]
-  },
-  {
-    key: "nordman sz2",
-    display: "Nordman SZ2",
-    aliases: [
-      "Nordman SZ2 (Character Ultra)",
-      "Tyres Nordman SZ2",
-      "Nordman Sz2 23-24\u0433"
-    ]
-  }
-];
-function buildAliasIndex(entries) {
-  const index = /* @__PURE__ */ new Map();
-  for (const entry of entries) {
-    const tokens = [entry.display, ...entry.aliases];
-    for (const token of tokens) {
-      const folded = collapseSpaces2(String(token)).toLowerCase();
-      const prev = index.get(folded);
-      if (prev && prev.key !== entry.key) {
-        throw new Error(
-          `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
-        );
-      }
-      index.set(folded, entry);
-    }
-  }
-  return index;
-}
-var ikonTyreIndex = buildAliasIndex(IKON_TYRE_MODELS);
-function passthrough(rawModel) {
-  if (rawModel == null || rawModel === "") {
-    return emptyModel();
-  }
-  const trimmed = collapseSpaces2(String(rawModel));
-  if (!trimmed) {
-    return emptyModel();
-  }
-  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
-}
-function resolveCanonicalTyreModel(rawModel, { brand } = {}) {
-  if (rawModel == null || rawModel === "") {
-    return emptyModel();
-  }
-  if (typeof rawModel !== "string") {
-    return emptyModel();
-  }
-  const brandDisplay = brand != null ? collapseSpaces2(String(brand)) : "";
-  if (brandDisplay !== "Ikon") {
-    return passthrough(rawModel);
-  }
-  const trimmed = collapseSpaces2(rawModel);
-  if (!trimmed) {
-    return emptyModel();
-  }
-  const entry = ikonTyreIndex.get(trimmed.toLowerCase());
-  if (entry) {
-    return { key: entry.key, display: entry.display, known: true };
-  }
-  return { key: trimmed.toLowerCase(), display: trimmed, known: false };
-}
 
 // src/services/suppliers/shinservice/transformers.js
 var transformTyres = (rawData, storeId) => {
@@ -37227,6 +37408,21 @@ var transformDiscs = (rawData, storeId) => {
     };
   });
 };
+
+// src/services/suppliers/shared/runflatFromSupplierText.js
+var RUN_FLAT_TEXT = /run\s*flat|runflat/i;
+var SEMISOTNOV_RF_TOKEN = /(?:^|\s)RF(?:\s|$|[?.])/i;
+function runflatFromShinaSuTyreRow(row) {
+  const model = String(row?.["\u041C\u043E\u0434\u0435\u043B\u044C"] ?? "");
+  const nomenclature = String(row?.["\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430"] ?? "");
+  return RUN_FLAT_TEXT.test(model) || RUN_FLAT_TEXT.test(nomenclature);
+}
+function runflatFromSemisotnovTyreRow(tyre) {
+  const model = String(tyre?.\u041C\u043E\u0434\u0435\u043B\u044C ?? "");
+  const name = String(tyre?.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 ?? "");
+  if (RUN_FLAT_TEXT.test(model) || RUN_FLAT_TEXT.test(name)) return true;
+  return SEMISOTNOV_RF_TOKEN.test(name) || SEMISOTNOV_RF_TOKEN.test(model);
+}
 
 // src/services/suppliers/semisotnov/transformers.js
 var parseTyreSize = (sizeStr) => {
@@ -37351,6 +37547,7 @@ var transformTyres2 = (rawData, storeId) => {
       price: tyre.\u0426\u0435\u043D\u0430,
       sellingPrice,
       photoUrl: tyre.\u0424\u043E\u0442\u043E,
+      runflat: runflatFromSemisotnovTyreRow(tyre),
       supplier: "\u0421\u0435\u043C\u0438\u0441\u043E\u0442\u043D\u043E\u0432"
     };
   });
@@ -37662,6 +37859,7 @@ var transformTyres4 = (rawData, storeId) => {
       amount,
       photoUrl,
       spikes,
+      runflat: runflatFromShinaSuTyreRow(tyre),
       supplier: "\u0428\u0438\u043D\u0430\u0421\u0443"
     };
   });
@@ -37755,6 +37953,24 @@ var parseDiameter2 = (diameter, commercial) => {
 var parseSeason4 = (season) => season === "\u0417\u0438\u043C\u043D\u0438\u0435" ? "w" : "s";
 var parseSpikes4 = (spikes) => spikes === "\u0414\u0430";
 var parseRunflat2 = (value) => String(value ?? "").trim().toUpperCase().includes("\u0414\u0410");
+var stripVershinaIndexMarking = (value) => {
+  if (value == null || value === "") return "";
+  return String(value).replace(/\bXL\b/gi, "").replace(/\s+/g, " ").trim();
+};
+var speedLetterFromVershina = (speedRaw) => {
+  const folded = stripVershinaIndexMarking(speedRaw);
+  if (!folded) return "";
+  const letter = folded.match(/[A-Za-z]/)?.[0];
+  return letter ? letter.toUpperCase() : "";
+};
+var vershinaTyreLoadSpeedSuffix = (tyre) => {
+  const fromCombined = stripVershinaIndexMarking(tyre?.load_speed_index);
+  if (fromCombined) return fromCombined;
+  const load = stripVershinaIndexMarking(tyre?.load_index);
+  const speed = speedLetterFromVershina(tyre?.speed_index);
+  if (!load && !speed) return "";
+  return `${load}${speed}`.trim();
+};
 var transformTyres5 = (rawData, storeId) => {
   const tyresArray = rawData.data.tyres;
   if (!tyresArray || !Array.isArray(tyresArray)) {
@@ -37770,7 +37986,7 @@ var transformTyres5 = (rawData, storeId) => {
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.price_opt, margin);
     const rim = parseDiameter2(tyre.diameter, tyre.commercial);
-    const newTitle = `${joinBrandAndModel(normalizedBrand, model)} ${tyre.load_speed_index}`.replace(/\s+/g, " ").trim();
+    const newTitle = `${joinBrandAndModel(normalizedBrand, model)} ${vershinaTyreLoadSpeedSuffix(tyre)}`.replace(/\s+/g, " ").trim();
     const sizeTitle = `${tyre.width}/${tyre.height}${rim}`;
     return {
       id: `vershina_${tyre.cae}`,
@@ -37941,7 +38157,7 @@ async function loadSupplierData(key, storeId) {
   return {
     key: supplier.key,
     label: supplier.label,
-    tyres: Array.isArray(tyres) ? tyres : [],
+    tyres: Array.isArray(tyres) ? tyres.map((item) => finalizeTyreIdentity(item)) : [],
     discs: Array.isArray(discs) ? discs : []
   };
 }

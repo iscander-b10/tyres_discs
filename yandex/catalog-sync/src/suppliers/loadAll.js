@@ -152,3 +152,10 @@ export async function loadAllSuppliersData(storeId) {
 export function getSupplierLabel(key) {
   return suppliers[key]?.label || key;
 }
+
+/** Только fetch прайсов, без transform (аудит сырых полей). */
+export async function fetchSupplierRaw(key) {
+  const supplier = suppliers[key];
+  if (!supplier) throw new Error(`Неизвестный поставщик: ${key}`);
+  return supplier.fetchRaw();
+}

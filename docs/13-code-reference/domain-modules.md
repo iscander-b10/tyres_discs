@@ -28,7 +28,7 @@ Pure/domain логика без React: `src/catalog/` и domain-часть `src/
 | --- | --- |
 | **Модуль** | `tyreProductGroup.js` |
 | **Pure** | да |
-| **Алгоритм** | Ключ читает уже записанные `brand` и `model` (trim, lower-case), размер, `loadIndex`, `speedIndex`, spikes, runflat, season, коммерческий диаметр. Справочники не открывает, title не разбирает. Пустая часть → `null`. `title` группы — `title` строки-семени. Группировка только массива поиска, не IDB |
+| **Алгоритм** | Ключ читает уже записанные `brand` и `model` (trim, lower-case), размер, `loadIndex`, `speedIndex`, spikes, runflat, season, коммерческий диаметр и хвостовое «год» в `title`. Справочники не открывает. Пустая часть → `null`. `title` группы — `title` строки-семени. Группировка только массива поиска, не IDB |
 | **Кто вызывает** | `TiresSearchParameters` (`groupTyreSearchItems`). Диски и витрина не группируют |
 | **Тесты** | `tyreProductGroup.test.js` |
 | **Страница** | [Поиск шин](/08-search-showcase/tire-and-disc-search) |

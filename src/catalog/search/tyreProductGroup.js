@@ -62,6 +62,11 @@ function commercialToken(item, diameter) {
   return '0';
 }
 
+/** «год» в конце имени — старая резина, отдельная карточка. */
+function yearMarkerToken(item) {
+  return /\s+год\s*$/i.test(String(item?.title ?? '')) ? '1' : '0';
+}
+
 /**
  * Стабильный ключ одной шины. Пустая обязательная часть → null
  * (строка не склеивается ни с кем).
@@ -109,6 +114,7 @@ export function buildTyreProductGroupId(item) {
     runflat,
     season,
     commercialToken(item, diameter),
+    yearMarkerToken(item),
   ].join(KEY_SEPARATOR);
 }
 

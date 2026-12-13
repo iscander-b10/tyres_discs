@@ -126,7 +126,7 @@ describe('buildTyreProductGroupId', () => {
     expect(first).not.toBe(otherSpelling);
   });
 
-  test('другой индекс, шипы, runflat, сезон или коммерческий диаметр — другой ключ', () => {
+  test('другой индекс, шипы, runflat, сезон, коммерческий диаметр или «год» — другой ключ', () => {
     const base = buildTyreProductGroupId(tyre({ brand: 'NoName Tyres', model: 'Road Grip' }));
     const ikon = buildTyreProductGroupId(
       tyre({ brand: 'Ikon', model: 'Autograph Eco 3', season: 's' })
@@ -139,6 +139,7 @@ describe('buildTyreProductGroupId', () => {
       { season: 'w' },
       { diameter: 'R16C' },
       { diameter: 'R16', commercial: true },
+      { title: 'NoName Tyres Road Grip 91H год' },
     ];
 
     for (const patch of variants) {
@@ -245,6 +246,16 @@ describe('groupTyreSearchItems', () => {
       'Ikon Character Eco 91H',
       'Ikon Character Eco 88H',
       'Ikon Character Eco 88H',
+    ]);
+
+    const withYear = groupTyreSearchItems([
+      tyre({ id: 'new', ...base }),
+      tyre({ id: 'old', ...base, title: 'Ikon Character Eco 88H год' }),
+    ]);
+    expect(withYear).toHaveLength(2);
+    expect(withYear.map((group) => group.title).sort()).toEqual([
+      'Ikon Character Eco 88H',
+      'Ikon Character Eco 88H год',
     ]);
     expect(new Set(groups.map((group) => group.groupId)).size).toBe(4);
   });

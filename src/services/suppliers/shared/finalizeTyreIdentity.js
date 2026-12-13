@@ -19,7 +19,11 @@ function indexReadSource(item) {
   return { ...item, title: stripped };
 }
 
-function catalogTyreTitle(brand, model, loadIndex, speedIndex) {
+function hasTrailingYearWord(title) {
+  return TRAILING_YEAR_WORD.test(String(title || '').trim());
+}
+
+function catalogTyreTitle(brand, model, loadIndex, speedIndex, keepYear) {
   const parts = [brand, model].filter(
     (part) => typeof part === 'string' && part.trim()
   );
@@ -27,6 +31,7 @@ function catalogTyreTitle(brand, model, loadIndex, speedIndex) {
   const speed = typeof speedIndex === 'string' ? speedIndex.trim() : '';
   const tail = `${load}${speed}`;
   if (tail) parts.push(tail);
+  if (keepYear) parts.push('год');
   return parts.join(' ');
 }
 
@@ -42,6 +47,7 @@ export function finalizeTyreIdentity(item) {
     brand,
     season: item.season,
   }).display;
+  const keepYear = hasTrailingYearWord(item.title);
   const indexSource = indexReadSource(item);
   const loadIndex = resolveCatalogLoadIndex(indexSource);
   const speedIndex = resolveCatalogSpeedIndex(indexSource);
@@ -52,6 +58,6 @@ export function finalizeTyreIdentity(item) {
     model,
     loadIndex,
     speedIndex,
-    title: catalogTyreTitle(brand, model, loadIndex, speedIndex),
+    title: catalogTyreTitle(brand, model, loadIndex, speedIndex, keepYear),
   };
 }
