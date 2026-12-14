@@ -32,44 +32,52 @@
     },
     "semisotnov": {
       "label": "Семисотнов",
-      "uniqueModels": 31,
+      "uniqueModels": 46,
       "totalPositions": 237,
       "models": [
         {
-          "name": "A",
-          "positions": 2
+          "name": "A10E",
+          "positions": 1
         },
         {
-          "name": "AE",
-          "positions": 4
+          "name": "A349A",
+          "positions": 1
         },
         {
           "name": "AE51",
           "positions": 21
         },
         {
+          "name": "AE51A",
+          "positions": 1
+        },
+        {
+          "name": "AE51H",
+          "positions": 3
+        },
+        {
           "name": "AE61",
           "positions": 11
         },
         {
-          "name": "E",
-          "positions": 2
+          "name": "E70B",
+          "positions": 1
         },
         {
           "name": "E70BZ",
           "positions": 1
         },
         {
-          "name": "ES",
-          "positions": 2
+          "name": "E70N",
+          "positions": 1
         },
         {
           "name": "ES32",
           "positions": 11
         },
         {
-          "name": "G",
-          "positions": 6
+          "name": "ES32A",
+          "positions": 2
         },
         {
           "name": "G015 Geolandar A/T",
@@ -80,7 +88,7 @@
           "positions": 1
         },
         {
-          "name": "G051 Geolandar H/T",
+          "name": "G051 Geolandar",
           "positions": 1
         },
         {
@@ -100,11 +108,31 @@
           "positions": 3
         },
         {
+          "name": "G31A",
+          "positions": 1
+        },
+        {
+          "name": "G33V",
+          "positions": 1
+        },
+        {
           "name": "G902",
           "positions": 1
         },
         {
+          "name": "G91A",
+          "positions": 2
+        },
+        {
+          "name": "G91F",
+          "positions": 1
+        },
+        {
           "name": "G94BV",
+          "positions": 1
+        },
+        {
+          "name": "G98E",
           "positions": 1
         },
         {
@@ -120,24 +148,56 @@
           "positions": 3
         },
         {
-          "name": "S",
+          "name": "S35A",
           "positions": 3
         },
         {
-          "name": "V",
-          "positions": 31
+          "name": "V103B",
+          "positions": 2
+        },
+        {
+          "name": "V103S",
+          "positions": 1
         },
         {
           "name": "V105",
           "positions": 7
         },
         {
-          "name": "V105S RF",
-          "positions": 1
+          "name": "V105E",
+          "positions": 3
+        },
+        {
+          "name": "V105S",
+          "positions": 8
+        },
+        {
+          "name": "V105T",
+          "positions": 7
         },
         {
           "name": "V107",
           "positions": 22
+        },
+        {
+          "name": "V107A",
+          "positions": 2
+        },
+        {
+          "name": "V107C",
+          "positions": 1
+        },
+        {
+          "name": "V107D",
+          "positions": 3
+        },
+        {
+          "name": "V107E",
+          "positions": 4
+        },
+        {
+          "name": "V35A",
+          "positions": 1
         },
         {
           "name": "V552",
@@ -163,16 +223,28 @@
     },
     "fourtochki": {
       "label": "Форточки",
-      "uniqueModels": 27,
-      "totalPositions": 114,
+      "uniqueModels": 41,
+      "totalPositions": 183,
       "models": [
         {
           "name": "Advan Apex V601",
-          "positions": 4
+          "positions": 6
+        },
+        {
+          "name": "Advan dB V552",
+          "positions": 1
         },
         {
           "name": "Advan dB V553",
-          "positions": 4
+          "positions": 5
+        },
+        {
+          "name": "Advan Fleva V701",
+          "positions": 1
+        },
+        {
+          "name": "Advan Sport V103B",
+          "positions": 1
         },
         {
           "name": "Advan Sport V103S",
@@ -184,7 +256,11 @@
         },
         {
           "name": "Advan Sport V105S",
-          "positions": 3
+          "positions": 9
+        },
+        {
+          "name": "Advan Sport V105T",
+          "positions": 1
         },
         {
           "name": "Advan Sport V105W",
@@ -192,7 +268,15 @@
         },
         {
           "name": "Advan Sport V107",
-          "positions": 4
+          "positions": 9
+        },
+        {
+          "name": "Advan Sport V107A",
+          "positions": 1
+        },
+        {
+          "name": "AVID GT S35A",
+          "positions": 1
         },
         {
           "name": "BluEarth E70BZ",
@@ -200,18 +284,22 @@
         },
         {
           "name": "BluEarth-Es ES32",
-          "positions": 19
+          "positions": 21
         },
         {
           "name": "BluEarth-Es ES32A",
-          "positions": 2
+          "positions": 3
         },
         {
           "name": "BluEarth-GT AE51",
-          "positions": 17
+          "positions": 20
         },
         {
           "name": "BluEarth-GT AE51A",
+          "positions": 1
+        },
+        {
+          "name": "BluEarth-GT AE51H",
           "positions": 1
         },
         {
@@ -224,23 +312,31 @@
         },
         {
           "name": "BluEarth-XT AE61",
-          "positions": 10
+          "positions": 14
+        },
+        {
+          "name": "dB decibel E70N",
+          "positions": 1
         },
         {
           "name": "Geolandar A/T G015",
-          "positions": 13
+          "positions": 20
+        },
+        {
+          "name": "Geolandar A/T G031A",
+          "positions": 1
         },
         {
           "name": "Geolandar CV 4S G061",
-          "positions": 1
+          "positions": 4
         },
         {
           "name": "Geolandar CV G058",
-          "positions": 12
+          "positions": 19
         },
         {
           "name": "Geolandar G91AT",
-          "positions": 1
+          "positions": 2
         },
         {
           "name": "Geolandar G91AV",
@@ -251,8 +347,16 @@
           "positions": 1
         },
         {
-          "name": "Geolandar G95A",
+          "name": "Geolandar G94BV",
           "positions": 1
+        },
+        {
+          "name": "Geolandar G94CV",
+          "positions": 1
+        },
+        {
+          "name": "Geolandar G95A",
+          "positions": 2
         },
         {
           "name": "Geolandar G98EV",
@@ -263,16 +367,28 @@
           "positions": 1
         },
         {
+          "name": "Geolandar H/T G056",
+          "positions": 1
+        },
+        {
+          "name": "Geolandar SUV G055E",
+          "positions": 1
+        },
+        {
           "name": "Geolandar X-CV G057",
-          "positions": 2
+          "positions": 7
+        },
+        {
+          "name": "Geolandar X-MT G005",
+          "positions": 1
         },
         {
           "name": "Parada Spec-X PA02",
-          "positions": 6
+          "positions": 11
         },
         {
           "name": "Parada Spec-X PA02J",
-          "positions": 2
+          "positions": 4
         }
       ]
     },
@@ -397,35 +513,35 @@
       "totalPositions": 104,
       "models": [
         {
-          "name": "Ae51",
+          "name": "AE51",
           "positions": 16
         },
         {
-          "name": "Ae51a",
+          "name": "AE51A",
           "positions": 1
         },
         {
-          "name": "Ae51b",
+          "name": "AE51B",
           "positions": 1
         },
         {
-          "name": "Ae51e",
+          "name": "AE51E",
           "positions": 1
         },
         {
-          "name": "Ae61",
+          "name": "AE61",
           "positions": 11
         },
         {
-          "name": "E70bz",
+          "name": "E70BZ",
           "positions": 2
         },
         {
-          "name": "Es32",
+          "name": "ES32",
           "positions": 13
         },
         {
-          "name": "Es32a",
+          "name": "ES32A",
           "positions": 1
         },
         {
@@ -437,11 +553,11 @@
           "positions": 16
         },
         {
-          "name": "G031a",
+          "name": "G031A",
           "positions": 1
         },
         {
-          "name": "G033v",
+          "name": "G033V",
           "positions": 1
         },
         {
@@ -457,27 +573,27 @@
           "positions": 1
         },
         {
-          "name": "G91at",
+          "name": "G91AT",
           "positions": 1
         },
         {
-          "name": "G91f",
+          "name": "G91F",
           "positions": 1
         },
         {
-          "name": "G98ev",
+          "name": "G98EV",
           "positions": 1
         },
         {
-          "name": "Pa02",
+          "name": "PA02",
           "positions": 4
         },
         {
-          "name": "Pa02j",
+          "name": "PA02J",
           "positions": 3
         },
         {
-          "name": "S35a",
+          "name": "S35A",
           "positions": 2
         },
         {
@@ -485,7 +601,7 @@
           "positions": 2
         },
         {
-          "name": "V105s",
+          "name": "V105S",
           "positions": 3
         },
         {
@@ -493,11 +609,11 @@
           "positions": 5
         },
         {
-          "name": "V107d",
+          "name": "V107D",
           "positions": 1
         },
         {
-          "name": "V35a",
+          "name": "V35A",
           "positions": 2
         },
         {

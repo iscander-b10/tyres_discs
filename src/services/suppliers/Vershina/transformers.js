@@ -3,16 +3,6 @@ import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { joinBrandAndModel, normalizeModelText } from '../shared/deriveModel';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 
-const normalizeModel = (model) => {
-  const text = String(model ?? '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-  return normalizeModelText(text);
-};
-
 const parseDiameter = (diameter, commercial) => {
   const base = `R${diameter}`;
   return commercial === 'Да' ? `${base}C` : base;
@@ -58,7 +48,7 @@ export const transformTyres = (rawData, storeId) => {
   return tyresArray.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
     const season = parseSeason(tyre.season);
-    const model = resolveCanonicalTyreModel(normalizeModel(tyre.model), {
+    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
       brand: normalizedBrand,
       season,
     }).display;

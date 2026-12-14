@@ -1,227 +1,67 @@
 /**
  * Канон модели шины: display в карточке и поиске.
- * Бренд Ikon: отдельные справочники лета и зимы (`season` s | w).
- * Модуль без импортов.
+ * Справочники по бренду и сезону — `tyreModelCatalog/<brand>/summer|winter.js`.
  *
- * В aliases только написания, которые не сводятся к display через lower-case
- * (Suv/SUV, Lt/LT, Rs2/RS2 покрывает сам display).
+ * В aliases только написания, которые не сводятся к display через lower-case.
  */
 
-const collapseSpaces = (value) => value.trim().replace(/\s+/g, ' ');
+import { buildAliasIndex, collapseSpaces } from './tyreModelCatalog/aliasIndex';
+import { IKON_SUMMER_TYRE_MODELS } from './tyreModelCatalog/ikon/summer';
+import { IKON_WINTER_TYRE_MODELS } from './tyreModelCatalog/ikon/winter';
+import { YOKOHAMA_SUMMER_TYRE_MODELS } from './tyreModelCatalog/yokohama/summer';
+import { YOKOHAMA_WINTER_TYRE_MODELS } from './tyreModelCatalog/yokohama/winter';
+
+export { IKON_SUMMER_TYRE_MODELS } from './tyreModelCatalog/ikon/summer';
+export { IKON_WINTER_TYRE_MODELS } from './tyreModelCatalog/ikon/winter';
+export { YOKOHAMA_SUMMER_TYRE_MODELS } from './tyreModelCatalog/yokohama/summer';
+export { YOKOHAMA_WINTER_TYRE_MODELS } from './tyreModelCatalog/yokohama/winter';
 
 const emptyModel = () => ({ key: null, display: null, known: false });
 
-/** @type {{ key: string, display: string, aliases: string[] }[]} */
-export const IKON_SUMMER_TYRE_MODELS = [
-  { key: 'autograph aqua 3', display: 'Autograph Aqua 3', aliases: [] },
-  { key: 'autograph aqua 3 suv', display: 'Autograph Aqua 3 SUV', aliases: [] },
-  {
-    key: 'autograph eco 3',
-    display: 'Autograph Eco 3',
-    aliases: ['Tyres Autograph Eco 3'],
+/** @type {Record<string, { summer: import('./tyreModelCatalog/catalogEntry.js').TyreModelCatalogEntry[], winter: import('./tyreModelCatalog/catalogEntry.js').TyreModelCatalogEntry[] }>} */
+const BRAND_TYRE_CATALOGS = {
+  Ikon: {
+    summer: IKON_SUMMER_TYRE_MODELS,
+    winter: IKON_WINTER_TYRE_MODELS,
   },
-  { key: 'autograph eco c3', display: 'Autograph Eco C3', aliases: [] },
-  {
-    key: 'autograph eco c3 (2023-2024)',
-    display: 'Autograph Eco C3 (2023-2024)',
-    aliases: [],
+  Yokohama: {
+    summer: YOKOHAMA_SUMMER_TYRE_MODELS,
+    winter: YOKOHAMA_WINTER_TYRE_MODELS,
   },
-  { key: 'autograph eco c4', display: 'Autograph Eco C4', aliases: [] },
-  {
-    key: 'autograph ultra 2',
-    display: 'Autograph Ultra 2',
-    aliases: ['Tyres Autograph Ultra 2'],
-  },
-  {
-    key: 'autograph ultra 2 suv',
-    display: 'Autograph Ultra 2 SUV',
-    aliases: ['Tyres Autograph Ultra 2 SUV'],
-  },
-  { key: 'autograph ultra 5', display: 'Autograph Ultra 5', aliases: [] },
-  { key: 'autograph ultra 5 suv', display: 'Autograph Ultra 5 SUV', aliases: [] },
-  {
-    key: 'character aqua suv',
-    display: 'Character Aqua SUV',
-    aliases: [
-      'Character Aqua SUV (Nordman S2 SUV)',
-      'Tyres Character Aqua SUV',
-    ],
-  },
-  {
-    key: 'character eco',
-    display: 'Character Eco',
-    aliases: ['Character Eco (Nordman SX3)', 'Tyres Character Eco'],
-  },
-  {
-    key: 'character eco c2',
-    display: 'Character Eco C2',
-    aliases: ['Tyres Character Eco C2'],
-  },
-  {
-    key: 'character ultra',
-    display: 'Character Ultra',
-    aliases: ['Character Ultra (Nordman SZ2)', 'Tyres Character Ultra'],
-  },
-  { key: 'character ultra 2', display: 'Character Ultra 2', aliases: [] },
-  { key: 'character ultra 2 suv', display: 'Character Ultra 2 SUV', aliases: [] },
-  {
-    key: 'magnetar a/t',
-    display: 'Magnetar A/T',
-    aliases: ['Magnetar AT', 'Magnetar A/t Lt'],
-  },
-  {
-    key: 'nordman s2 suv',
-    display: 'Nordman S2 SUV',
-    aliases: [
-      'Nordman S2 SUV (Character Aqua SUV)',
-      'Tyres Nordman S2 SUV',
-      'Nordman S2 Suv 2024г',
-    ],
-  },
-  { key: 'nordman sc', display: 'Nordman SC', aliases: [] },
-  {
-    key: 'nordman sx3',
-    display: 'Nordman SX3',
-    aliases: [
-      'Nordman SX3 (Character Eco)',
-      'Tyres Nordman SX3',
-      'Nordman Sx3 23-24г',
-    ],
-  },
-  {
-    key: 'nordman sz2',
-    display: 'Nordman SZ2',
-    aliases: [
-      'Nordman SZ2 (Character Ultra)',
-      'Tyres Nordman SZ2',
-      'Nordman Sz2 23-24г',
-    ],
-  },
-];
+};
 
-/** @type {{ key: string, display: string, aliases: string[] }[]} */
-export const IKON_WINTER_TYRE_MODELS = [
-  { key: 'autograph ice 10', display: 'Autograph Ice 10', aliases: [] },
-  { key: 'autograph ice 10 suv', display: 'Autograph Ice 10 SUV', aliases: [] },
-  { key: 'autograph ice 9', display: 'Autograph Ice 9', aliases: [] },
-  { key: 'autograph ice 9 suv', display: 'Autograph Ice 9 SUV', aliases: [] },
-  { key: 'autograph ice c3', display: 'Autograph Ice C3', aliases: [] },
-  { key: 'autograph ice c4', display: 'Autograph Ice C4', aliases: [] },
-  { key: 'autograph ice lt3', display: 'Autograph Ice LT3', aliases: [] },
-  { key: 'autograph ice lt4', display: 'Autograph Ice LT4', aliases: [] },
-  { key: 'autograph snow 3', display: 'Autograph Snow 3', aliases: [] },
-  { key: 'autograph snow 3 suv', display: 'Autograph Snow 3 SUV', aliases: [] },
-  { key: 'autograph snow 5', display: 'Autograph Snow 5', aliases: [] },
-  { key: 'autograph snow 5 suv', display: 'Autograph Snow 5 SUV', aliases: [] },
-  { key: 'autograph snow c3', display: 'Autograph Snow C3', aliases: [] },
-  { key: 'autograph snow c4', display: 'Autograph Snow C4', aliases: [] },
-  {
-    key: 'character ice 5',
-    display: 'Character Ice 5',
-    aliases: ['Character Ice 5 (Nordman 5)'],
-  },
-  {
-    key: 'character ice 7',
-    display: 'Character Ice 7',
-    aliases: ['Character Ice 7 (Nordman 7)'],
-  },
-  {
-    key: 'character ice 7 suv',
-    display: 'Character Ice 7 SUV',
-    aliases: ['Character Ice 7 SUV (Nordman 7 SUV)'],
-  },
-  {
-    key: 'character ice 8',
-    display: 'Character Ice 8',
-    aliases: ['Character Ice 8 (Nordman 8)'],
-  },
-  {
-    key: 'character ice 8 suv',
-    display: 'Character Ice 8 SUV',
-    aliases: ['Character Ice 8 SUV (Nordman 8 SUV)'],
-  },
-  { key: 'character ice c2', display: 'Character Ice C2', aliases: [] },
-  {
-    key: 'character snow 2',
-    display: 'Character Snow 2',
-    aliases: ['Character Snow 2 (Nordman RS2)'],
-  },
-  {
-    key: 'character snow 2 suv',
-    display: 'Character Snow 2 SUV',
-    aliases: ['Character Snow 2 SUV (Nordman RS2 SUV)'],
-  },
-  { key: 'nordman 5', display: 'Nordman 5', aliases: [] },
-  {
-    key: 'nordman 7',
-    display: 'Nordman 7',
-    aliases: ['Nordman 7 (Character Ice 7)'],
-  },
-  {
-    key: 'nordman 7 suv',
-    display: 'Nordman 7 SUV',
-    aliases: ['Nordman 7 SUV (Character Ice 7 SUV)'],
-  },
-  {
-    key: 'nordman 8',
-    display: 'Nordman 8',
-    aliases: ['Nordman 8 (Character Ice 8)'],
-  },
-  {
-    key: 'nordman 8 suv',
-    display: 'Nordman 8 SUV',
-    aliases: ['Nordman 8 SUV (Character Ice 8 SUV)'],
-  },
-  {
-    key: 'nordman rs2',
-    display: 'Nordman RS2',
-    aliases: ['Nordman RS2 (Character Snow 2)'],
-  },
-  {
-    key: 'nordman rs2 suv',
-    display: 'Nordman RS2 SUV',
-    aliases: ['Nordman RS2 SUV (Character Snow 2 SUV)'],
-  },
-];
-
-function buildAliasIndex(entries) {
-  const index = new Map();
-  for (const entry of entries) {
-    const tokens = [entry.display, ...entry.aliases];
-    for (const token of tokens) {
-      const folded = collapseSpaces(String(token)).toLowerCase();
-      const prev = index.get(folded);
-      if (prev && prev.key !== entry.key) {
-        throw new Error(
-          `Коллизия алиаса модели «${folded}»: ${prev.display} и ${entry.display}`
-        );
-      }
-      index.set(folded, entry);
-    }
-  }
-  return index;
+function buildSeasonIndexes(entries) {
+  return {
+    summer: buildAliasIndex(entries.summer),
+    winter: buildAliasIndex(entries.winter),
+  };
 }
 
-const ikonSummerTyreIndex = buildAliasIndex(IKON_SUMMER_TYRE_MODELS);
-const ikonWinterTyreIndex = buildAliasIndex(IKON_WINTER_TYRE_MODELS);
+const brandTyreIndexes = Object.fromEntries(
+  Object.entries(BRAND_TYRE_CATALOGS).map(([brand, entries]) => [
+    brand,
+    buildSeasonIndexes(entries),
+  ])
+);
 
 function normalizeSeason(season) {
   if (season == null || season === '') return '';
   return collapseSpaces(String(season)).toLowerCase();
 }
 
-function lookupIkonEntry(trimmed, season) {
+function lookupCatalogEntry(brandDisplay, trimmed, season) {
+  const indexes = brandTyreIndexes[brandDisplay];
+  if (!indexes) return undefined;
+
   const folded = trimmed.toLowerCase();
   const s = normalizeSeason(season);
   if (s === 'w') {
-    return ikonWinterTyreIndex.get(folded);
+    return indexes.winter.get(folded);
   }
   if (s === 's') {
-    return ikonSummerTyreIndex.get(folded);
+    return indexes.summer.get(folded);
   }
-  return (
-    ikonSummerTyreIndex.get(folded) ?? ikonWinterTyreIndex.get(folded)
-  );
+  return indexes.summer.get(folded) ?? indexes.winter.get(folded);
 }
 
 function passthrough(rawModel) {
@@ -249,17 +89,16 @@ export function resolveCanonicalTyreModel(rawModel, { brand, season } = {}) {
   }
 
   const brandDisplay = brand != null ? collapseSpaces(String(brand)) : '';
-
-  if (brandDisplay !== 'Ikon') {
-    return passthrough(rawModel);
-  }
-
   const trimmed = collapseSpaces(rawModel);
   if (!trimmed) {
     return emptyModel();
   }
 
-  const entry = lookupIkonEntry(trimmed, season);
+  if (!BRAND_TYRE_CATALOGS[brandDisplay]) {
+    return passthrough(rawModel);
+  }
+
+  const entry = lookupCatalogEntry(brandDisplay, trimmed, season);
   if (entry) {
     return { key: entry.key, display: entry.display, known: true };
   }

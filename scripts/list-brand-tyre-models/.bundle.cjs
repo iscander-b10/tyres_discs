@@ -33023,7 +33023,10 @@ function indexReadSource(item) {
   if (!title || stripped === title.trim()) return item;
   return { ...item, title: stripped };
 }
-function catalogTyreTitle(brand, model, loadIndex, speedIndex) {
+function hasTrailingYearWord(title) {
+  return TRAILING_YEAR_WORD.test(String(title || "").trim());
+}
+function catalogTyreTitle(brand, model, loadIndex, speedIndex, keepYear) {
   const parts = [brand, model].filter(
     (part) => typeof part === "string" && part.trim()
   );
@@ -33031,6 +33034,7 @@ function catalogTyreTitle(brand, model, loadIndex, speedIndex) {
   const speed = typeof speedIndex === "string" ? speedIndex.trim() : "";
   const tail = `${load}${speed}`;
   if (tail) parts.push(tail);
+  if (keepYear) parts.push("\u0433\u043E\u0434");
   return parts.join(" ");
 }
 function finalizeTyreIdentity(item) {
@@ -33040,6 +33044,7 @@ function finalizeTyreIdentity(item) {
     brand,
     season: item.season
   }).display;
+  const keepYear = hasTrailingYearWord(item.title);
   const indexSource = indexReadSource(item);
   const loadIndex = resolveCatalogLoadIndex(indexSource);
   const speedIndex = resolveCatalogSpeedIndex(indexSource);
@@ -33049,7 +33054,7 @@ function finalizeTyreIdentity(item) {
     model,
     loadIndex,
     speedIndex,
-    title: catalogTyreTitle(brand, model, loadIndex, speedIndex)
+    title: catalogTyreTitle(brand, model, loadIndex, speedIndex, keepYear)
   };
 }
 
@@ -37275,25 +37280,6 @@ var calculateSellingPrice = (price, margin) => {
 };
 
 // src/services/suppliers/shared/deriveModel.js
-var TITLE_INDEX_RE2 = /(\d{2,3}(?:\/\d{2,3})?)([A-Za-zА-Яа-яЁё])\s*$/u;
-var normalizeSpeedLetter = (letter) => {
-  const ch = String(letter || "");
-  if (ch === "\u0422" || ch === "\u0442") return "T";
-  if (!/^[A-Za-z]$/.test(ch)) return "";
-  return ch.toUpperCase();
-};
-var extractLoadSpeedFromTitle = (title) => {
-  const str = String(title || "").trim();
-  if (!str) return { indices: "", rest: "" };
-  const match = str.match(TITLE_INDEX_RE2);
-  if (!match) return { indices: "", rest: str };
-  const letter = normalizeSpeedLetter(match[2]);
-  if (!letter) return { indices: "", rest: str };
-  return {
-    indices: `${match[1]}${letter}`,
-    rest: str.slice(0, match.index).trim()
-  };
-};
 var normalizeModelText = (model) => {
   const text = String(model ?? "").trim();
   return text || null;
@@ -37459,7 +37445,10 @@ var hasYearMarker = (str) => /(?:^|\s)год(?:\s|$)/i.test(String(str ?? ""));
 var stripTyreNoise = (str) => {
   let result = String(str ?? "");
   result = result.replace(TYRE_SIZE_IN_TEXT_RE, " ");
-  result = result.replace(/\s*(?:шип\.?|нешипуемая\.?)\s*/gi, " ");
+  result = result.replace(/(?:^|\s)нешипуемая\.?(?=\s|$)/gi, " ");
+  result = result.replace(/(?:^|\s)без\s+шипа?(?=\s|$)/gi, " ");
+  result = result.replace(/(?:^|\s)шип\.?(?=\s|$)/gi, " ");
+  result = result.replace(/(?:^|\s)б\s*[\/\\]\s*к\.?(?=\s|$)/gi, " ");
   result = result.replace(/\(\s*кам\.?\s*\)/gi, " ");
   result = result.replace(/(?:^|\s)кам\.(?=\s|$)/gi, " ");
   result = result.replace(/\(\s*[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s./&\-]*\s*\)/gu, " ");
@@ -37485,17 +37474,35 @@ var cleanTyreModelCandidate = (text, brand) => {
     ""
   ).trim();
   rest = rest.replace(/(?:^|\s)кам\.$/iu, "").trim();
-  const { rest: withoutIdx } = extractLoadSpeedFromTitle(rest);
-  rest = withoutIdx.replace(/\s+/g, " ").trim();
+  rest = rest.replace(/(?:^|\s)RF$/i, "").trim();
+  rest = rest.replace(/\s+/g, " ").trim();
   return normalizeModelText(rest);
+};
+var LOAD_SPEED_TOKEN_RE = /^(\d{2,3}(?:\/\d{2,3})?)([A-Za-zА-Яа-яЁё])$/u;
+var normalizeSpeedLetter = (letter) => {
+  const ch = String(letter || "");
+  if (ch === "\u0422" || ch === "\u0442") return "T";
+  if (ch === "\u041D" || ch === "\u043D") return "H";
+  if (!/^[A-Za-z]$/.test(ch)) return "";
+  return ch.toUpperCase();
+};
+var extractIndicesFromName = (name) => {
+  const stripped = stripTyreNoise(name);
+  const tokens = stripped.split(/\s+/).filter(Boolean);
+  for (let i = tokens.length - 1; i >= 0; i -= 1) {
+    const match = tokens[i].match(LOAD_SPEED_TOKEN_RE);
+    if (!match) continue;
+    const letter = normalizeSpeedLetter(match[2]);
+    if (!letter) continue;
+    const rest = [...tokens.slice(0, i), ...tokens.slice(i + 1)].join(" ");
+    return { indices: `${match[1]}${letter}`, rest };
+  }
+  return { indices: "", rest: stripped };
 };
 var pickTyreModel = (rawModel, nameForModel, brand) => {
   const fromRaw = cleanTyreModelCandidate(rawModel, brand);
   const fromName = cleanTyreModelCandidate(nameForModel, brand);
   if (fromRaw && !/^\d+(?:[.,]\d+)?\s*[\/x*\-]/u.test(fromRaw)) {
-    if (fromName && fromName.length > fromRaw.length + 2 && fromName.toLowerCase().includes(fromRaw.toLowerCase())) {
-      return fromName;
-    }
     return fromRaw;
   }
   return fromName || fromRaw;
@@ -37520,9 +37527,7 @@ var transformTyres2 = (rawData, storeId) => {
     const { width, profile, diameter } = sizeData;
     const normalizedBrand = resolveCanonicalBrand(tyre.\u0411\u0440\u0435\u043D\u0434).display;
     const keepYear = hasYearMarker(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
-    const nameStripped = stripTyreNoise(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
-    const { indices, rest: nameWithoutIndices } = extractLoadSpeedFromTitle(nameStripped);
-    const nameForModel = nameWithoutIndices;
+    const { indices, rest: nameForModel } = extractIndicesFromName(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
     const season = parseSeason(tyre.\u041B\u0435\u0442\u043E);
     const model = resolveCanonicalTyreModel(
       pickTyreModel(tyre.\u041C\u043E\u0434\u0435\u043B\u044C, nameForModel, normalizedBrand),
@@ -37942,10 +37947,6 @@ var transformDiscs4 = (rawData, storeId) => {
 };
 
 // src/services/suppliers/Vershina/transformers.js
-var normalizeModel = (model) => {
-  const text = String(model ?? "").trim().split(/\s+/).filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ");
-  return normalizeModelText(text);
-};
 var parseDiameter2 = (diameter, commercial) => {
   const base = `R${diameter}`;
   return commercial === "\u0414\u0430" ? `${base}C` : base;
@@ -37979,7 +37980,7 @@ var transformTyres5 = (rawData, storeId) => {
   return tyresArray.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
     const season = parseSeason4(tyre.season);
-    const model = resolveCanonicalTyreModel(normalizeModel(tyre.model), {
+    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
       brand: normalizedBrand,
       season
     }).display;

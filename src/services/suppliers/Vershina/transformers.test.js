@@ -63,4 +63,32 @@ describe('transformTyres (Вершина)', () => {
     expect(finalized.loadIndex).toBe('93');
     expect(finalized.speedIndex).toBe('Y');
   });
+
+  test('модель шины: регистр из прайса не ломается (коды Yokohama)', () => {
+    const [v105s, ae51] = transformTyres(
+      {
+        data: {
+          tyres: [
+            {
+              ...baseTyre,
+              brand: 'Yokohama',
+              model: 'V105S',
+              load_speed_index: '93Y',
+            },
+            {
+              ...baseTyre,
+              cae: 'T2',
+              brand: 'Yokohama',
+              model: 'AE51',
+              load_speed_index: '91H',
+            },
+          ],
+        },
+      },
+      'ElistaIvanor'
+    );
+
+    expect(v105s.model).toBe('V105S');
+    expect(ae51.model).toBe('AE51');
+  });
 });

@@ -231,16 +231,28 @@
     },
     "fourtochki": {
       "label": "Форточки",
-      "uniqueModels": 27,
-      "totalPositions": 114,
+      "uniqueModels": 41,
+      "totalPositions": 183,
       "models": [
         {
           "name": "Advan Apex V601",
-          "positions": 4
+          "positions": 6
+        },
+        {
+          "name": "Advan dB V552",
+          "positions": 1
         },
         {
           "name": "Advan dB V553",
-          "positions": 4
+          "positions": 5
+        },
+        {
+          "name": "Advan Fleva V701",
+          "positions": 1
+        },
+        {
+          "name": "Advan Sport V103B",
+          "positions": 1
         },
         {
           "name": "Advan Sport V103S",
@@ -252,7 +264,11 @@
         },
         {
           "name": "Advan Sport V105S",
-          "positions": 3
+          "positions": 9
+        },
+        {
+          "name": "Advan Sport V105T",
+          "positions": 1
         },
         {
           "name": "Advan Sport V105W",
@@ -260,7 +276,15 @@
         },
         {
           "name": "Advan Sport V107",
-          "positions": 4
+          "positions": 9
+        },
+        {
+          "name": "Advan Sport V107A",
+          "positions": 1
+        },
+        {
+          "name": "AVID GT S35A",
+          "positions": 1
         },
         {
           "name": "BluEarth E70BZ",
@@ -268,18 +292,22 @@
         },
         {
           "name": "BluEarth-Es ES32",
-          "positions": 19
+          "positions": 21
         },
         {
           "name": "BluEarth-Es ES32A",
-          "positions": 2
+          "positions": 3
         },
         {
           "name": "BluEarth-GT AE51",
-          "positions": 17
+          "positions": 20
         },
         {
           "name": "BluEarth-GT AE51A",
+          "positions": 1
+        },
+        {
+          "name": "BluEarth-GT AE51H",
           "positions": 1
         },
         {
@@ -292,23 +320,31 @@
         },
         {
           "name": "BluEarth-XT AE61",
-          "positions": 10
+          "positions": 14
+        },
+        {
+          "name": "dB decibel E70N",
+          "positions": 1
         },
         {
           "name": "Geolandar A/T G015",
-          "positions": 13
+          "positions": 20
+        },
+        {
+          "name": "Geolandar A/T G031A",
+          "positions": 1
         },
         {
           "name": "Geolandar CV 4S G061",
-          "positions": 1
+          "positions": 4
         },
         {
           "name": "Geolandar CV G058",
-          "positions": 12
+          "positions": 19
         },
         {
           "name": "Geolandar G91AT",
-          "positions": 1
+          "positions": 2
         },
         {
           "name": "Geolandar G91AV",
@@ -319,8 +355,16 @@
           "positions": 1
         },
         {
-          "name": "Geolandar G95A",
+          "name": "Geolandar G94BV",
           "positions": 1
+        },
+        {
+          "name": "Geolandar G94CV",
+          "positions": 1
+        },
+        {
+          "name": "Geolandar G95A",
+          "positions": 2
         },
         {
           "name": "Geolandar G98EV",
@@ -331,16 +375,28 @@
           "positions": 1
         },
         {
+          "name": "Geolandar H/T G056",
+          "positions": 1
+        },
+        {
+          "name": "Geolandar SUV G055E",
+          "positions": 1
+        },
+        {
           "name": "Geolandar X-CV G057",
-          "positions": 2
+          "positions": 7
+        },
+        {
+          "name": "Geolandar X-MT G005",
+          "positions": 1
         },
         {
           "name": "Parada Spec-X PA02",
-          "positions": 6
+          "positions": 11
         },
         {
           "name": "Parada Spec-X PA02J",
-          "positions": 2
+          "positions": 4
         }
       ]
     },

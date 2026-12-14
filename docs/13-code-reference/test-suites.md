@@ -127,7 +127,7 @@ Setup: `src/setupTests.js`. CI: `.github/workflows/test.yml`.
 | `demoCatalog/DemoCatalogHost.test.jsx` | пустой IDB → overlay + download; непустой → без overlay и без повторного fetch |
 | `dataTransformers.test.js` | getMargin 15/23/18, discMargin 20 → 1200, изоляция второго storeId, нет `* 1.2` в transformDiscs |
 | `suppliers/shared/brandCanonical.test.js` | `resolveCanonicalBrand`, display в getMargin 15/23/18, неизвестные бренды, нет локального `normalizeBrand` |
-| `suppliers/shared/modelCanonical.test.js` | Ikon: алиасы моделей, Eco C3 vs (2023-2024), transformers пишут display |
+| `suppliers/shared/modelCanonical.test.js` | Ikon и Yokohama: алиасы моделей, Eco C3 vs (2023-2024), transformers пишут display |
 | `suppliers/shared/finalizeTyreIdentity.test.js` | идемпотентная запись имени шины: Ikon Character Eco 88H, Nordman SX3 отдельно, «год» остаётся после индекса |
 | `suppliers/shared/runflatFromSupplierText.test.js` | Run Flat / RF в прайсе ШинаСу и Семисотнов; FR (фрикционная) не runflat |
 | `suppliers/semisotnov/transformers.test.js` | шины: код модели (`V107`, `V105S`, `AE51H`, `830P`) не режется; индекс — последний токен `Наименование`, в том числе после `RF` / `б/к` и с `Т`/`Н` |

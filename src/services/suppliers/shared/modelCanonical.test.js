@@ -3,12 +3,14 @@ import { transformTyres as transformVershinaTyres } from '../Vershina/transforme
 import {
   IKON_SUMMER_TYRE_MODELS,
   IKON_WINTER_TYRE_MODELS,
+  YOKOHAMA_SUMMER_TYRE_MODELS,
   collectUnknownTyreModels,
   resolveCanonicalTyreModel,
 } from './modelCanonical';
 
 const IKON_SUMMER = { brand: 'Ikon', season: 's' };
 const IKON_WINTER = { brand: 'Ikon', season: 'w' };
+const YOKOHAMA_SUMMER = { brand: 'Yokohama', season: 's' };
 
 describe('resolveCanonicalTyreModel — Ikon', () => {
   test.each([
@@ -107,6 +109,50 @@ describe('resolveCanonicalTyreModel — Ikon зима', () => {
     expect(resolveCanonicalTyreModel('Autograph Ice 9', IKON_SUMMER).known).toBe(
       false
     );
+  });
+});
+
+describe('resolveCanonicalTyreModel — Yokohama лето', () => {
+  test.each([
+    ['Parada 2', 'Parada Spec-X PA02'],
+    ['PA02', 'Parada Spec-X PA02'],
+    ['PARADA Spec-X PA02', 'Parada Spec-X PA02'],
+    ['AE51', 'BluEarth AE51'],
+    ['AE51B', 'BluEarth AE51B'],
+    ['V105S', 'Advan Sport V105S'],
+    ['G015 Geolandar A/T', 'Geolandar A/T G015'],
+    ['Geolandar AT G015', 'Geolandar A/T G015'],
+    ['dB E70B', 'dB E70B'],
+    ['E70B', 'BluEarth E70B'],
+    ['dB decibel E70N', 'dB E70N'],
+    ['E70N', 'BluEarth E70N'],
+    ['Geolandar G94', 'Geolandar G94'],
+    ['ADVAN Sport V107', 'Advan Sport V107'],
+  ])('%s → %s', (raw, display) => {
+    expect(resolveCanonicalTyreModel(raw, YOKOHAMA_SUMMER)).toEqual({
+      key: expect.any(String),
+      display,
+      known: true,
+    });
+  });
+
+  test('неизвестная модель Yokohama', () => {
+    expect(resolveCanonicalTyreModel('Future XY', YOKOHAMA_SUMMER)).toEqual({
+      key: 'future xy',
+      display: 'Future XY',
+      known: false,
+    });
+  });
+
+  test('ключи уникальны; алиас не дублирует display по lower', () => {
+    const keys = YOKOHAMA_SUMMER_TYRE_MODELS.map((e) => e.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const entry of YOKOHAMA_SUMMER_TYRE_MODELS) {
+      const displayFold = entry.display.toLowerCase();
+      for (const alias of entry.aliases) {
+        expect(alias.toLowerCase()).not.toBe(displayFold);
+      }
+    }
   });
 });
 

@@ -1,0 +1,245 @@
+{
+  "brand": "Yokohama",
+  "season": "s",
+  "note": "Черновик под YOKOHAMA_SUMMER_TYRE_MODELS. display = в каталоге; aliases = после sync (transform+finalize), без дублей display.",
+  "models": [
+    {
+      "display": "Advan A10E",
+      "aliases": ["A10E"]
+    },
+    {
+      "display": "Advan Apex V601",
+      "aliases": ["V601", "Advan Apex V601", "ADVAN Apex V601"]
+    },
+    {
+      "display": "Advan Fleva V701",
+      "aliases": ["V701", "Advan Fleva V701", "ADVAN Fleva V701"]
+    },
+    {
+      "display": "Advan ST V802",
+      "aliases": ["V802"]
+    },
+    {
+      "display": "Advan Sport V103B",
+      "aliases": ["V103B", "Advan Sport V103B"]
+    },
+    {
+      "display": "Advan Sport V103S",
+      "aliases": ["V103S", "Advan Sport V103S"]
+    },
+    {
+      "display": "Advan Sport V105",
+      "aliases": ["V105", "Advan Sport V105", "ADVAN Sport V105"]
+    },
+    {
+      "display": "Advan Sport V105E",
+      "aliases": ["V105E"]
+    },
+    {
+      "display": "Advan Sport V105S",
+      "aliases": ["V105S", "Advan Sport V105S", "ADVAN Sport V105S"]
+    },
+    {
+      "display": "Advan Sport V105T",
+      "aliases": ["V105T", "Advan Sport V105T", "ADVAN Sport V105T"]
+    },
+    {
+      "display": "Advan Sport V105W",
+      "aliases": ["Advan Sport V105W"]
+    },
+    {
+      "display": "Advan Sport V107",
+      "aliases": ["V107", "Advan Sport V107", "ADVAN Sport V107"]
+    },
+    {
+      "display": "Advan Sport V107A",
+      "aliases": ["V107A", "Advan Sport V107A", "ADVAN Sport V107A"]
+    },
+    {
+      "display": "Advan Sport V107C",
+      "aliases": ["V107C", "ADVAN Sport V107C"]
+    },
+    {
+      "display": "Advan Sport V107D",
+      "aliases": ["V107D", "Advan Sport V107D", "ADVAN Sport V107D"]
+    },
+    {
+      "display": "Advan Sport V107E",
+      "aliases": ["V107E", "ADVAN Sport V107E"]
+    },
+    {
+      "display": "Advan V35A",
+      "aliases": ["V35A"]
+    },
+    {
+      "display": "Advan dB V552",
+      "aliases": ["V552", "Advan dB V552"]
+    },
+    {
+      "display": "Advan dB V553",
+      "aliases": ["V553", "Advan dB V553"]
+    },
+    {
+      "display": "Aspec A349A",
+      "aliases": ["A349A"]
+    },
+    {
+      "display": "Avid GT S35A",
+      "aliases": ["S35A", "Avid GT S35A", "AVID GT S35A"]
+    },
+    {
+      "display": "BluEarth AE51",
+      "aliases": ["BluEarth AE51", "BluEarth-GT AE51", "AE51"]
+    },
+    {
+      "display": "BluEarth AE51A",
+      "aliases": ["BluEarth-GT AE51A", "AE51A"]
+    },
+    {
+      "display": "BluEarth AE51B",
+      "aliases": ["AE51B"]
+    },
+    {
+      "display": "BluEarth AE51E",
+      "aliases": ["AE51E"]
+    },
+    {
+      "display": "BluEarth AE51H",
+      "aliases": ["AE51H", "BluEarth-GT AE51H"]
+    },
+    {
+      "display": "BluEarth AE61",
+      "aliases": ["BluEarth-XT AE61", "AE61"]
+    },
+    {
+      "display": "BluEarth E70B",
+      "aliases": ["E70B", "BluEarth E70B"]
+    },
+    {
+      "display": "BluEarth E70BZ",
+      "aliases": ["E70BZ", "BluEarth E70BZ"]
+    },
+    {
+      "display": "BluEarth E70N",
+      "aliases": ["E70N"]
+    },
+    {
+      "display": "BluEarth ES32",
+      "aliases": ["BluEarth ES32", "BluEarth-Es ES32", "ES32"]
+    },
+    {
+      "display": "BluEarth ES32A",
+      "aliases": ["BluEarth-Es ES32A", "ES32A"]
+    },
+    {
+      "display": "BluEarth-Van All Season RY61",
+      "aliases": ["BluEarth-Van All Season RY61", "RY61"]
+    },
+    {
+      "display": "BluEarth-Van RY55",
+      "aliases": ["BluEarth-Van RY55", "RY55"]
+    },
+    {
+      "display": "dB E70B",
+      "aliases": ["dB E70B"]
+    },
+    {
+      "display": "dB E70N",
+      "aliases": ["dB decibel E70N"]
+    },
+    {
+      "display": "Geolandar A/T G015",
+      "aliases": [
+        "Geolandar A/T G015",
+        "G015 Geolandar A/T",
+        "G015",
+        "Geolandar AT G015"
+      ]
+    },
+    {
+      "display": "Geolandar A/T G018",
+      "aliases": ["G018 Geolandar A/T"]
+    },
+    {
+      "display": "Geolandar G051",
+      "aliases": ["G051 Geolandar"]
+    },
+    {
+      "display": "Geolandar G056",
+      "aliases": ["G056", "Geolandar H/T G056", "Geolandar HT G056"]
+    },
+    {
+      "display": "Geolandar G057",
+      "aliases": ["G057", "Geolandar X-CV G057", "G-057"]
+    },
+    {
+      "display": "Geolandar G058",
+      "aliases": ["Geolandar G058", "Geolandar CV G058", "G058"]
+    },
+    {
+      "display": "Geolandar G061",
+      "aliases": ["G061", "Geolandar CV 4S G061"]
+    },
+    {
+      "display": "Geolandar G055E SUV",
+      "aliases": ["Geolandar SUV G055E"]
+    },
+    {
+      "display": "Geolandar G31A",
+      "aliases": ["G31A", "G031A", "Geolandar A/T G031A", "Geolandar G031A"]
+    },
+    {
+      "display": "Geolandar G033V",
+      "aliases": ["G33V", "G033V", "Geolandar H/T G033V", "Geolandar HT G033"]
+    },
+    {
+      "display": "Geolandar G902",
+      "aliases": ["G902"]
+    },
+    {
+      "display": "Geolandar G91A",
+      "aliases": ["G91A", "Geolandar G91AT", "Geolandar G91AV", "G91AT"]
+    },
+    {
+      "display": "Geolandar G91F",
+      "aliases": ["G91F", "Geolandar G91F"]
+    },
+    {
+      "display": "Geolandar G94",
+      "aliases": ["Geolandar G94"]
+    },
+    {
+      "display": "Geolandar G94BV",
+      "aliases": ["G94BV", "Geolandar G94BV"]
+    },
+    {
+      "display": "Geolandar G94CV",
+      "aliases": ["Geolandar G94CV"]
+    },
+    {
+      "display": "Geolandar G95A",
+      "aliases": ["Geolandar G95A"]
+    },
+    {
+      "display": "Geolandar G98E",
+      "aliases": ["G98E", "Geolandar G98EV", "G98EV"]
+    },
+    {
+      "display": "Geolandar X-MT G005",
+      "aliases": ["Geolandar X-MT G005"]
+    },
+    {
+      "display": "Parada Spec-X PA02",
+      "aliases": [
+        "Parada Spec-X PA02",
+        "PARADA Spec-X PA02",
+        "Parada 2",
+        "PA02"
+      ]
+    },
+    {
+      "display": "Parada Spec-X PA02J",
+      "aliases": ["Parada Spec-X PA02J", "PA02J"]
+    }
+  ]
+}
