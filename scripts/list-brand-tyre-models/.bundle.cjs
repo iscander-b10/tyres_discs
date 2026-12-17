@@ -32733,9 +32733,27 @@ function resolveCanonicalBrand(rawBrand) {
   return { key: trimmed.toLowerCase(), display: trimmed, known: false };
 }
 
-// src/services/suppliers/shared/modelCanonical.js
+// src/services/suppliers/shared/tyreModelCatalog/aliasIndex.js
 var collapseSpaces2 = (value) => value.trim().replace(/\s+/g, " ");
-var emptyModel = () => ({ key: null, display: null, known: false });
+function buildAliasIndex(entries) {
+  const index = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const tokens = [entry.display, ...entry.aliases];
+    for (const token of tokens) {
+      const folded = collapseSpaces2(String(token)).toLowerCase();
+      const prev = index.get(folded);
+      if (prev && prev.key !== entry.key) {
+        throw new Error(
+          `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
+        );
+      }
+      index.set(folded, entry);
+    }
+  }
+  return index;
+}
+
+// src/services/suppliers/shared/tyreModelCatalog/ikon/summer.js
 var IKON_SUMMER_TYRE_MODELS = [
   { key: "autograph aqua 3", display: "Autograph Aqua 3", aliases: [] },
   { key: "autograph aqua 3 suv", display: "Autograph Aqua 3 SUV", aliases: [] },
@@ -32822,6 +32840,8 @@ var IKON_SUMMER_TYRE_MODELS = [
     ]
   }
 ];
+
+// src/services/suppliers/shared/tyreModelCatalog/ikon/winter.js
 var IKON_WINTER_TYRE_MODELS = [
   { key: "autograph ice 10", display: "Autograph Ice 10", aliases: [] },
   { key: "autograph ice 10 suv", display: "Autograph Ice 10 SUV", aliases: [] },
@@ -32905,39 +32925,111 @@ var IKON_WINTER_TYRE_MODELS = [
     aliases: ["Nordman RS2 SUV (Character Snow 2 SUV)"]
   }
 ];
-function buildAliasIndex(entries) {
-  const index = /* @__PURE__ */ new Map();
-  for (const entry of entries) {
-    const tokens = [entry.display, ...entry.aliases];
-    for (const token of tokens) {
-      const folded = collapseSpaces2(String(token)).toLowerCase();
-      const prev = index.get(folded);
-      if (prev && prev.key !== entry.key) {
-        throw new Error(
-          `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
-        );
-      }
-      index.set(folded, entry);
-    }
+
+// src/services/suppliers/shared/tyreModelCatalog/yokohama/summer.js
+var YOKOHAMA_SUMMER_TYRE_MODELS = [
+  { key: "advan a10e", display: "Advan A10E", aliases: ["A10E"] },
+  { key: "advan apex v601", display: "Advan Apex V601", aliases: ["V601"] },
+  { key: "advan fleva v701", display: "Advan Fleva V701", aliases: ["V701"] },
+  { key: "advan st v802", display: "Advan ST V802", aliases: ["V802"] },
+  { key: "advan sport v103b", display: "Advan Sport V103B", aliases: ["V103B"] },
+  { key: "advan sport v103s", display: "Advan Sport V103S", aliases: ["V103S"] },
+  { key: "advan sport v105", display: "Advan Sport V105", aliases: ["V105"] },
+  { key: "advan sport v105e", display: "Advan Sport V105E", aliases: ["V105E"] },
+  { key: "advan sport v105s", display: "Advan Sport V105S", aliases: ["V105S"] },
+  { key: "advan sport v105t", display: "Advan Sport V105T", aliases: ["V105T"] },
+  { key: "advan sport v105w", display: "Advan Sport V105W", aliases: [] },
+  { key: "advan sport v107", display: "Advan Sport V107", aliases: ["V107"] },
+  { key: "advan sport v107a", display: "Advan Sport V107A", aliases: ["V107A"] },
+  { key: "advan sport v107c", display: "Advan Sport V107C", aliases: ["V107C"] },
+  { key: "advan sport v107d", display: "Advan Sport V107D", aliases: ["V107D"] },
+  { key: "advan sport v107e", display: "Advan Sport V107E", aliases: ["V107E"] },
+  { key: "advan v35a", display: "Advan V35A", aliases: ["V35A"] },
+  { key: "advan db v552", display: "Advan dB V552", aliases: ["V552"] },
+  { key: "advan db v553", display: "Advan dB V553", aliases: ["V553"] },
+  { key: "aspec a349a", display: "Aspec A349A", aliases: ["A349A"] },
+  { key: "avid gt s35a", display: "Avid GT S35A", aliases: ["S35A"] },
+  { key: "bluearth ae51", display: "BluEarth AE51", aliases: ["BluEarth-GT AE51", "AE51"] },
+  { key: "bluearth ae51a", display: "BluEarth AE51A", aliases: ["BluEarth-GT AE51A", "AE51A"] },
+  { key: "bluearth ae51b", display: "BluEarth AE51B", aliases: ["AE51B"] },
+  { key: "bluearth ae51e", display: "BluEarth AE51E", aliases: ["AE51E"] },
+  { key: "bluearth ae51h", display: "BluEarth AE51H", aliases: ["AE51H", "BluEarth-GT AE51H"] },
+  { key: "bluearth ae61", display: "BluEarth AE61", aliases: ["BluEarth-XT AE61", "AE61"] },
+  { key: "bluearth e70b", display: "BluEarth E70B", aliases: ["E70B"] },
+  { key: "bluearth e70bz", display: "BluEarth E70BZ", aliases: ["E70BZ"] },
+  { key: "bluearth e70n", display: "BluEarth E70N", aliases: ["E70N"] },
+  { key: "bluearth es32", display: "BluEarth ES32", aliases: ["BluEarth-Es ES32", "ES32"] },
+  { key: "bluearth es32a", display: "BluEarth ES32A", aliases: ["BluEarth-Es ES32A", "ES32A"] },
+  { key: "bluearth-van all season ry61", display: "BluEarth-Van All Season RY61", aliases: ["RY61"] },
+  { key: "bluearth-van ry55", display: "BluEarth-Van RY55", aliases: ["RY55"] },
+  { key: "db e70b", display: "dB E70B", aliases: [] },
+  { key: "db e70n", display: "dB E70N", aliases: ["dB decibel E70N"] },
+  { key: "geolandar a/t g015", display: "Geolandar A/T G015", aliases: ["G015 Geolandar A/T", "G015", "Geolandar AT G015"] },
+  { key: "geolandar a/t g018", display: "Geolandar A/T G018", aliases: ["G018 Geolandar A/T"] },
+  { key: "geolandar g051", display: "Geolandar G051", aliases: ["G051 Geolandar"] },
+  { key: "geolandar g056", display: "Geolandar G056", aliases: ["G056", "Geolandar H/T G056", "Geolandar HT G056"] },
+  { key: "geolandar g057", display: "Geolandar G057", aliases: ["G057", "Geolandar X-CV G057", "G-057"] },
+  { key: "geolandar g058", display: "Geolandar G058", aliases: ["Geolandar CV G058", "G058"] },
+  { key: "geolandar g061", display: "Geolandar G061", aliases: ["G061", "Geolandar CV 4S G061"] },
+  { key: "geolandar g055e suv", display: "Geolandar G055E SUV", aliases: ["Geolandar SUV G055E"] },
+  { key: "geolandar g31a", display: "Geolandar G31A", aliases: ["G31A", "G031A", "Geolandar A/T G031A", "Geolandar G031A"] },
+  { key: "geolandar g033v", display: "Geolandar G033V", aliases: ["G33V", "G033V", "Geolandar H/T G033V", "Geolandar HT G033"] },
+  { key: "geolandar g902", display: "Geolandar G902", aliases: ["G902"] },
+  { key: "geolandar g91a", display: "Geolandar G91A", aliases: ["G91A", "Geolandar G91AT", "Geolandar G91AV", "G91AT"] },
+  { key: "geolandar g91f", display: "Geolandar G91F", aliases: ["G91F"] },
+  { key: "geolandar g94", display: "Geolandar G94", aliases: [] },
+  { key: "geolandar g94bv", display: "Geolandar G94BV", aliases: ["G94BV"] },
+  { key: "geolandar g94cv", display: "Geolandar G94CV", aliases: [] },
+  { key: "geolandar g95a", display: "Geolandar G95A", aliases: [] },
+  { key: "geolandar g98e", display: "Geolandar G98E", aliases: ["G98E", "Geolandar G98EV", "G98EV"] },
+  { key: "geolandar x-mt g005", display: "Geolandar X-MT G005", aliases: [] },
+  { key: "parada spec-x pa02", display: "Parada Spec-X PA02", aliases: ["Parada 2", "PA02"] },
+  { key: "parada spec-x pa02j", display: "Parada Spec-X PA02J", aliases: ["PA02J"] }
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/yokohama/winter.js
+var YOKOHAMA_WINTER_TYRE_MODELS = [];
+
+// src/services/suppliers/shared/modelCanonical.js
+var emptyModel = () => ({ key: null, display: null, known: false });
+var BRAND_TYRE_CATALOGS = {
+  Ikon: {
+    summer: IKON_SUMMER_TYRE_MODELS,
+    winter: IKON_WINTER_TYRE_MODELS
+  },
+  Yokohama: {
+    summer: YOKOHAMA_SUMMER_TYRE_MODELS,
+    winter: YOKOHAMA_WINTER_TYRE_MODELS
   }
-  return index;
+};
+function buildSeasonIndexes(entries) {
+  return {
+    summer: buildAliasIndex(entries.summer),
+    winter: buildAliasIndex(entries.winter)
+  };
 }
-var ikonSummerTyreIndex = buildAliasIndex(IKON_SUMMER_TYRE_MODELS);
-var ikonWinterTyreIndex = buildAliasIndex(IKON_WINTER_TYRE_MODELS);
+var brandTyreIndexes = Object.fromEntries(
+  Object.entries(BRAND_TYRE_CATALOGS).map(([brand, entries]) => [
+    brand,
+    buildSeasonIndexes(entries)
+  ])
+);
 function normalizeSeason(season) {
   if (season == null || season === "") return "";
   return collapseSpaces2(String(season)).toLowerCase();
 }
-function lookupIkonEntry(trimmed, season) {
+function lookupCatalogEntry(brandDisplay, trimmed, season) {
+  const indexes = brandTyreIndexes[brandDisplay];
+  if (!indexes) return void 0;
   const folded = trimmed.toLowerCase();
   const s = normalizeSeason(season);
   if (s === "w") {
-    return ikonWinterTyreIndex.get(folded);
+    return indexes.winter.get(folded);
   }
   if (s === "s") {
-    return ikonSummerTyreIndex.get(folded);
+    return indexes.summer.get(folded);
   }
-  return ikonSummerTyreIndex.get(folded) ?? ikonWinterTyreIndex.get(folded);
+  return indexes.summer.get(folded) ?? indexes.winter.get(folded);
 }
 function passthrough(rawModel) {
   if (rawModel == null || rawModel === "") {
@@ -32957,14 +33049,14 @@ function resolveCanonicalTyreModel(rawModel, { brand, season } = {}) {
     return emptyModel();
   }
   const brandDisplay = brand != null ? collapseSpaces2(String(brand)) : "";
-  if (brandDisplay !== "Ikon") {
-    return passthrough(rawModel);
-  }
   const trimmed = collapseSpaces2(rawModel);
   if (!trimmed) {
     return emptyModel();
   }
-  const entry = lookupIkonEntry(trimmed, season);
+  if (!BRAND_TYRE_CATALOGS[brandDisplay]) {
+    return passthrough(rawModel);
+  }
+  const entry = lookupCatalogEntry(brandDisplay, trimmed, season);
   if (entry) {
     return { key: entry.key, display: entry.display, known: true };
   }

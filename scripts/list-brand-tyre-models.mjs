@@ -15,18 +15,26 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const argv = process.argv.slice(2);
-const rawMode = argv[0] === '--raw';
-const bundleArgs = rawMode ? argv.slice(1) : argv;
-const entry = path.join(
-  __dirname,
-  'list-brand-tyre-models',
-  rawMode ? 'raw-entry.js' : 'entry.js'
-);
-const outfile = path.join(
-  __dirname,
-  'list-brand-tyre-models',
-  rawMode ? '.raw-bundle.cjs' : '.bundle.cjs'
-);
+const mode = argv[0] === '--raw'
+  ? 'raw'
+  : argv[0] === '--shinasu-safe'
+    ? 'shinasu-safe'
+    : 'sync';
+const bundleArgs = mode === 'sync' ? argv : argv.slice(1);
+const entryName =
+  mode === 'raw'
+    ? 'raw-entry.js'
+    : mode === 'shinasu-safe'
+      ? 'shinasu-safe-entry.js'
+      : 'entry.js';
+const bundleName =
+  mode === 'raw'
+    ? '.raw-bundle.cjs'
+    : mode === 'shinasu-safe'
+      ? '.shinasu-safe-bundle.cjs'
+      : '.bundle.cjs';
+const entry = path.join(__dirname, 'list-brand-tyre-models', entryName);
+const outfile = path.join(__dirname, 'list-brand-tyre-models', bundleName);
 
 function parseEnvFile(filePath) {
   const map = {};

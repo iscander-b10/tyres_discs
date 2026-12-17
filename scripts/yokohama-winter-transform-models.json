@@ -1,0 +1,105 @@
+{
+  "brand": "Yokohama",
+  "season": "w",
+  "spikes": "any",
+  "source": "loadAllSuppliersData = transform + finalizeTyreIdentity; winter catalog empty so model names = first transform",
+  "suppliers": {
+    "shinservice": {
+      "label": "Шинсервис",
+      "uniqueModels": 11,
+      "totalPositions": 134,
+      "models": [
+        { "name": "BluEarth Winter V906", "positions": 3 },
+        { "name": "Geolandar I/T (G073)", "positions": 1 },
+        { "name": "Ice Guard IG50 plus", "positions": 2 },
+        { "name": "Ice Guard IG55", "positions": 25 },
+        { "name": "Ice Guard IG65", "positions": 44 },
+        { "name": "Ice Guard IG70", "positions": 8 },
+        { "name": "Ice Guard IG70A", "positions": 1 },
+        { "name": "IceGuard G075", "positions": 26 },
+        { "name": "IceGuard IG60", "positions": 17 },
+        { "name": "IceGuard IG60A", "positions": 6 },
+        { "name": "IceGuard Studless IG60", "positions": 1 }
+      ]
+    },
+    "semisotnov": {
+      "label": "Семисотнов",
+      "uniqueModels": 14,
+      "totalPositions": 173,
+      "models": [
+        { "name": "G073", "positions": 1 },
+        { "name": "G075", "positions": 51 },
+        { "name": "IG30", "positions": 2 },
+        { "name": "IG50+", "positions": 5 },
+        { "name": "IG55", "positions": 10 },
+        { "name": "IG60", "positions": 20 },
+        { "name": "IG60A", "positions": 18 },
+        { "name": "IG65", "positions": 39 },
+        { "name": "IG70", "positions": 7 },
+        { "name": "IG70A", "positions": 6 },
+        { "name": "V902", "positions": 1 },
+        { "name": "V905", "positions": 2 },
+        { "name": "V906", "positions": 4 },
+        { "name": "V907", "positions": 7 }
+      ]
+    },
+    "fourtochki": {
+      "label": "Форточки",
+      "uniqueModels": 12,
+      "totalPositions": 122,
+      "models": [
+        { "name": "Advan Winter V907", "positions": 2 },
+        { "name": "BluEarth*Winter V905", "positions": 1 },
+        { "name": "BluEarth*Winter V906", "positions": 4 },
+        { "name": "Geolandar I/T-S G073", "positions": 1 },
+        { "name": "iceGuard iG70", "positions": 6 },
+        { "name": "iceGuard iG70A", "positions": 3 },
+        { "name": "iceGuard Stud iG55", "positions": 19 },
+        { "name": "iceGuard Stud iG65", "positions": 40 },
+        { "name": "iceGuard Studless G075", "positions": 29 },
+        { "name": "iceGuard Studless iG50+", "positions": 3 },
+        { "name": "iceGuard Studless iG60", "positions": 11 },
+        { "name": "iceGuard Studless iG60A", "positions": 3 }
+      ]
+    },
+    "shinasu": {
+      "label": "ШинаСу",
+      "note": "transformTyres падает на 1 строке без Сезонности; модели сняты тем же разбором полей",
+      "uniqueModels": 11,
+      "totalPositions": 103,
+      "models": [
+        { "name": "Advan Winter V907", "positions": 1 },
+        { "name": "BluEarth Winter V906", "positions": 2 },
+        { "name": "IceGUARD IG-50", "positions": 2 },
+        { "name": "IceGUARD IG-55", "positions": 16 },
+        { "name": "IceGUARD IG-60", "positions": 6 },
+        { "name": "IceGUARD IG-60A", "positions": 5 },
+        { "name": "IceGUARD IG-65", "positions": 40 },
+        { "name": "iceGUARD iG-70", "positions": 5 },
+        { "name": "iceGUARD iG-70A", "positions": 2 },
+        { "name": "iceGUARD Studless G075", "positions": 2 },
+        { "name": "IceGUARD SUV G075", "positions": 22 }
+      ]
+    },
+    "vershina": {
+      "label": "Вершина",
+      "uniqueModels": 13,
+      "totalPositions": 65,
+      "models": [
+        { "name": "G073", "positions": 1 },
+        { "name": "G075", "positions": 18 },
+        { "name": "G075 (2016-2020)", "positions": 1 },
+        { "name": "IG50", "positions": 1 },
+        { "name": "IG50+", "positions": 5 },
+        { "name": "IG55", "positions": 5 },
+        { "name": "IG60", "positions": 10 },
+        { "name": "IG60A", "positions": 1 },
+        { "name": "IG65", "positions": 14 },
+        { "name": "IG70", "positions": 2 },
+        { "name": "V905", "positions": 3 },
+        { "name": "V906", "positions": 1 },
+        { "name": "V907", "positions": 3 }
+      ]
+    }
+  }
+}

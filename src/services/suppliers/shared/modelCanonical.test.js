@@ -4,6 +4,7 @@ import {
   IKON_SUMMER_TYRE_MODELS,
   IKON_WINTER_TYRE_MODELS,
   YOKOHAMA_SUMMER_TYRE_MODELS,
+  YOKOHAMA_WINTER_TYRE_MODELS,
   collectUnknownTyreModels,
   resolveCanonicalTyreModel,
 } from './modelCanonical';
@@ -11,6 +12,7 @@ import {
 const IKON_SUMMER = { brand: 'Ikon', season: 's' };
 const IKON_WINTER = { brand: 'Ikon', season: 'w' };
 const YOKOHAMA_SUMMER = { brand: 'Yokohama', season: 's' };
+const YOKOHAMA_WINTER = { brand: 'Yokohama', season: 'w' };
 
 describe('resolveCanonicalTyreModel — Ikon', () => {
   test.each([
@@ -145,14 +147,88 @@ describe('resolveCanonicalTyreModel — Yokohama лето', () => {
   });
 
   test('ключи уникальны; алиас не дублирует display по lower', () => {
-    const keys = YOKOHAMA_SUMMER_TYRE_MODELS.map((e) => e.key);
-    expect(new Set(keys).size).toBe(keys.length);
-    for (const entry of YOKOHAMA_SUMMER_TYRE_MODELS) {
-      const displayFold = entry.display.toLowerCase();
-      for (const alias of entry.aliases) {
-        expect(alias.toLowerCase()).not.toBe(displayFold);
+    for (const catalog of [
+      YOKOHAMA_SUMMER_TYRE_MODELS,
+      YOKOHAMA_WINTER_TYRE_MODELS,
+    ]) {
+      const keys = catalog.map((e) => e.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const entry of catalog) {
+        const displayFold = entry.display.toLowerCase();
+        for (const alias of entry.aliases) {
+          expect(alias.toLowerCase()).not.toBe(displayFold);
+        }
       }
     }
+  });
+});
+
+describe('resolveCanonicalTyreModel — Yokohama зима', () => {
+  test.each([
+    ['V907', 'Advan Winter V907'],
+    ['Advan Winter V907', 'Advan Winter V907'],
+    ['V905', 'BluEarth Winter V905'],
+    ['BluEarth*Winter V905', 'BluEarth Winter V905'],
+    ['V906', 'BluEarth Winter V906'],
+    ['BluEarth*Winter V906', 'BluEarth Winter V906'],
+    ['BluEarth Winter V906', 'BluEarth Winter V906'],
+    ['G073', 'Geolandar i/T-S G073'],
+    ['Geolandar I/T (G073)', 'Geolandar i/T-S G073'],
+    ['Geolandar I/T-S G073', 'Geolandar i/T-S G073'],
+    ['G075', 'iceGUARD G075'],
+    ['IceGuard G075', 'iceGUARD G075'],
+    ['iceGuard Studless G075', 'iceGUARD G075'],
+    ['G075 (2016-2020)', 'iceGUARD G075 (2016-2020)'],
+    ['IceGUARD SUV G075', 'IceGUARD G075 SUV'],
+    ['IG30', 'iceGUARD IG30'],
+    ['IG50', 'iceGUARD IG50'],
+    ['IceGUARD IG-50', 'iceGUARD IG50'],
+    ['IG50+', 'iceGUARD IG50 PLUS'],
+    ['Ice Guard IG50 plus', 'iceGUARD IG50 PLUS'],
+    ['iceGuard Studless iG50+', 'iceGUARD IG50 PLUS'],
+    ['IG55', 'iceGUARD IG55'],
+    ['Ice Guard IG55', 'iceGUARD IG55'],
+    ['iceGuard Stud iG55', 'iceGUARD IG55'],
+    ['IceGUARD IG-55', 'iceGUARD IG55'],
+    ['IG60', 'iceGUARD IG60'],
+    ['IceGuard IG60', 'iceGUARD IG60'],
+    ['IceGuard Studless IG60', 'iceGUARD IG60'],
+    ['iceGuard Studless iG60', 'iceGUARD IG60'],
+    ['IceGUARD IG-60', 'iceGUARD IG60'],
+    ['IG60A', 'iceGUARD IG60A'],
+    ['iceGuard Studless iG60A', 'iceGUARD IG60A'],
+    ['IceGUARD IG-60A', 'iceGUARD IG60A'],
+    ['IG65', 'iceGUARD IG65'],
+    ['Ice Guard IG65', 'iceGUARD IG65'],
+    ['iceGuard Stud iG65', 'iceGUARD IG65'],
+    ['IceGUARD IG-65', 'iceGUARD IG65'],
+    ['IG70', 'iceGUARD IG70'],
+    ['Ice Guard IG70', 'iceGUARD IG70'],
+    ['iceGuard iG70', 'iceGUARD IG70'],
+    ['iceGUARD iG-70', 'iceGUARD IG70'],
+    ['IG70A', 'iceGUARD IG70A'],
+    ['Ice Guard IG70A', 'iceGUARD IG70A'],
+    ['iceGUARD iG-70A', 'iceGUARD IG70A'],
+    ['V902', 'W.drive V902'],
+  ])('%s → %s', (raw, display) => {
+    expect(resolveCanonicalTyreModel(raw, YOKOHAMA_WINTER)).toEqual({
+      key: expect.any(String),
+      display,
+      known: true,
+    });
+  });
+
+  test('IG50 и IG50 PLUS не сливаются', () => {
+    expect(resolveCanonicalTyreModel('IG50', YOKOHAMA_WINTER).display).toBe(
+      'iceGUARD IG50'
+    );
+    expect(resolveCanonicalTyreModel('IG50+', YOKOHAMA_WINTER).display).toBe(
+      'iceGUARD IG50 PLUS'
+    );
+  });
+
+  test('зимний канон не срабатывает на лете', () => {
+    expect(resolveCanonicalTyreModel('IG65', YOKOHAMA_SUMMER).known).toBe(false);
   });
 });
 
