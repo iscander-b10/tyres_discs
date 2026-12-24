@@ -33154,6 +33154,11 @@ var PIRELLI_SUMMER_TYRE_MODELS = [
     aliases: ["P-ZERO (PZ4) (2019)"]
   },
   {
+    key: "scorpion",
+    display: "Scorpion",
+    aliases: []
+  },
+  {
     key: "scorpion verde",
     display: "Scorpion Verde",
     aliases: [
@@ -33222,11 +33227,128 @@ var PIRELLI_SUMMER_TYRE_MODELS = [
     key: "scorpion zero all season",
     display: "Scorpion Zero All Season",
     aliases: ["Scorpion Zero All-Season"]
+  },
+  {
+    key: "scorpion zero all season noise cancelling system",
+    display: "Scorpion Zero All Season Noise cancelling system",
+    aliases: []
   }
 ];
 
 // src/services/suppliers/shared/tyreModelCatalog/pirelli/winter.js
 var PIRELLI_WINTER_TYRE_MODELS = [
+  {
+    key: "ice zero",
+    display: "Ice Zero",
+    aliases: ["WIceZE", "Winter Ice Zero"]
+  },
+  {
+    key: "ice zero fr",
+    display: "Ice Zero FR",
+    aliases: ["WIceFR", "Winter Ice Zero FR", "ICE ZERO FRICTION"]
+  },
+  {
+    key: "ice zero fr 3",
+    display: "Ice Zero FR 3",
+    aliases: ["WIceFR 3", "Winter Ice Zero FR 3", "ICE ZERO FRICTION 3"]
+  },
+  {
+    key: "ice zero 2",
+    display: "Ice Zero 2",
+    aliases: ["WIceZE2"]
+  },
+  {
+    key: "p zero winter",
+    display: "P Zero Winter",
+    aliases: []
+  },
+  {
+    key: "p zero winter 2",
+    display: "P Zero Winter 2",
+    aliases: ["PZERO WINTER 2"]
+  },
+  {
+    key: "scorpion ice zero 2",
+    display: "Scorpion Ice Zero 2",
+    aliases: ["WSIceZE2"]
+  },
+  {
+    key: "scorpion winter",
+    display: "Scorpion Winter",
+    aliases: [
+      "Scorpion Winter_",
+      "S-WNT",
+      "SCORPION WINTER (N0)",
+      "SCORPION WINTER (MO)",
+      "SCORPION WINTER (AO)",
+      "SCORPION WINTER (J)"
+    ]
+  },
+  {
+    key: "scorpion winter (2024\u0433)",
+    display: "Scorpion Winter (2024\u0433)",
+    aliases: ["SCORPION WINTER \u2729 2024"]
+  },
+  {
+    key: "scorpion winter 2",
+    display: "Scorpion Winter 2",
+    aliases: ["S-WNT 2"]
+  },
+  {
+    key: "scorpion winter 2 noise cancelling system",
+    display: "Scorpion Winter 2 Noise cancelling system",
+    aliases: []
+  },
+  {
+    key: "scorpion winter 3 noise cancelling system",
+    display: "Scorpion Winter 3 Noise cancelling system",
+    aliases: []
+  },
+  {
+    key: "winter sottozero iii",
+    display: "Winter Sottozero III",
+    aliases: [
+      "WSZer3",
+      "Winter SottoZero Serie III",
+      "WINTER SOTTOZERO III (N0)",
+      "WINTER SOTTOZERO III \u2729"
+    ]
+  },
+  {
+    key: "winter sottozero ii",
+    display: "Winter Sottozero II",
+    aliases: ["WINTER SOTTOZERO II (MO)", "WINTER SOTTOZERO II (N0)"]
+  },
+  {
+    key: "winter cinturato",
+    display: "Winter Cinturato",
+    aliases: ["CINTURATO WINTER"]
+  },
+  {
+    key: "winter cinturato 2",
+    display: "Winter Cinturato 2",
+    aliases: []
+  },
+  {
+    key: "pirelli winter chrono",
+    display: "Pirelli Winter Chrono",
+    aliases: ["W-CHRO"]
+  },
+  {
+    key: "scorpion ice&snow",
+    display: "Scorpion Ice&Snow",
+    aliases: []
+  },
+  {
+    key: "scorpion verde all season",
+    display: "Scorpion Verde All Season",
+    aliases: [
+      "S-VEas",
+      "Scorpion Verde All-Season",
+      "SCORPION VERDE ALL SEASON (KS)",
+      "SCORPION VERDE ALL SEASON (LR)"
+    ]
+  },
   {
     key: "scorpion zero all season",
     display: "Scorpion Zero All Season",
@@ -33236,6 +33358,55 @@ var PIRELLI_WINTER_TYRE_MODELS = [
     key: "scorpion zero all season noise cancelling system",
     display: "Scorpion Zero All Season Noise cancelling system",
     aliases: []
+  }
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/formula/summer.js
+var FORMULA_SUMMER_TYRE_MODELS = [
+  {
+    key: "energy",
+    display: "Energy",
+    aliases: ["Formula Energy", "Formula  Energy"]
+  },
+  {
+    key: "energy (2023-2024)",
+    display: "Energy (2023-2024)",
+    aliases: ["ENERGY 2023-2024"]
+  },
+  {
+    key: "rosso",
+    display: "Rosso",
+    aliases: ["Formula Rosso", "Formula  Rosso"]
+  }
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/formula/winter.js
+var FORMULA_WINTER_TYRE_MODELS = [
+  {
+    key: "ice",
+    display: "Ice",
+    aliases: ["Formula  Ice  \u0448\u0438\u043F.", "Formula Ice \u0448\u0438\u043F."]
+  },
+  {
+    key: "ice fr",
+    display: "Ice FR",
+    aliases: [
+      "Ice Fr",
+      "Ice Friction \u043D\u0435\u0448\u0438\u043F",
+      "ICE FRICTION",
+      "Formula  Ice Friction \u043D\u0435\u0448\u0438\u043F",
+      "Formula Ice Friction \u043D\u0435\u0448\u0438\u043F"
+    ]
+  },
+  {
+    key: "ice fr (2024-2025)",
+    display: "Ice FR (2024-2025)",
+    aliases: ["ICE FRICTION (2024-2025 \u0441\u043F\u0435\u0446)"]
+  },
+  {
+    key: "for winter (2022)",
+    display: "For Winter (2022)",
+    aliases: ["FOR WINTER (2022)", "FOR WINTER", "Winter", "Formula  Winter"]
   }
 ];
 
@@ -33253,6 +33424,10 @@ var BRAND_TYRE_CATALOGS = {
   Pirelli: {
     summer: PIRELLI_SUMMER_TYRE_MODELS,
     winter: PIRELLI_WINTER_TYRE_MODELS
+  },
+  Formula: {
+    summer: FORMULA_SUMMER_TYRE_MODELS,
+    winter: FORMULA_WINTER_TYRE_MODELS
   }
 };
 function buildSeasonIndexes(entries) {
@@ -37643,8 +37818,25 @@ var joinBrandAndModel = (brand, model) => {
 
 // src/services/suppliers/shared/runflatFromSupplierText.js
 var RUN_FLAT_TEXT = /run\s*flat|runflat/i;
+var RUN_FLAT_IN_TEXT = /(?:run\s*flat|runflat)\s*✩?/iu;
 var SEMISOTNOV_RF_TOKEN = /(?:^|\s)RF(?:\s|$|[?.])/i;
-var RUN_FLAT_PHRASE_STRIP = /\b(?:run\s*flat|runflat)\b/giu;
+var RUN_FLAT_PHRASE_STRIP = /(?:run\s*flat|runflat)\s*✩?/giu;
+function modelTextContainsRunflatMarker(text) {
+  const s = String(text ?? "");
+  if (RUN_FLAT_IN_TEXT.test(s)) return true;
+  return SEMISOTNOV_RF_TOKEN.test(s);
+}
+function applyRunflatToModelText(modelText, runflatFromField = false) {
+  const fromField = runflatFromField === true;
+  const fromModel = modelTextContainsRunflatMarker(modelText);
+  const runflat = fromField || fromModel;
+  let text = String(modelText ?? "");
+  if (!runflat) {
+    return { modelText: text.replace(/\s+/g, " ").trim(), runflat: false };
+  }
+  text = stripRunflatMarkersFromModelText(text);
+  return { modelText: text.replace(/\s+/g, " ").trim(), runflat: true };
+}
 function stripRunflatMarkersFromModelText(text, options = {}) {
   const stripOnlyIfRunflatKnown = options.stripOnlyIfRunflatKnown === true;
   const runflatKnown = options.runflatKnown === true;
@@ -37680,11 +37872,12 @@ var transformTyres = (rawData, storeId) => {
       diameter = diameter.slice(0, -1) + "C";
     }
     const brand = resolveCanonicalBrand(tyre.brand).display;
-    const runflat = tyre.runflat === true;
     let modelText = normalizeModelText(tyre.model);
-    if (runflat) {
-      modelText = stripRunflatMarkersFromModelText(modelText);
-    }
+    const { modelText: modelAfterRunflat, runflat } = applyRunflatToModelText(
+      modelText,
+      tyre.runflat === true
+    );
+    modelText = modelAfterRunflat;
     const model = resolveCanonicalTyreModel(modelText, {
       brand,
       season: tyre.season
@@ -37710,7 +37903,7 @@ var transformTyres = (rawData, storeId) => {
       websitePrice: tyre.priceRetail,
       sellingPrice,
       photoUrl: tyre.photoUrl,
-      runflat: tyre.runflat,
+      runflat,
       supplier: "\u0428\u0438\u043D\u0441\u0435\u0440\u0432\u0438\u0441"
     };
   });
@@ -37836,7 +38029,6 @@ var cleanTyreModelCandidate = (text, brand) => {
     ""
   ).trim();
   rest = rest.replace(/(?:^|\s)кам\.$/iu, "").trim();
-  rest = stripRunflatMarkersFromModelText(rest);
   return normalizeModelText(rest);
 };
 var LOAD_SPEED_TOKEN_RE = /^(\d{2,3}(?:\/\d{2,3})?)([A-Za-zА-Яа-яЁё])$/u;
@@ -37890,10 +38082,15 @@ var transformTyres2 = (rawData, storeId) => {
     const keepYear = hasYearMarker(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
     const { indices, rest: nameForModel } = extractIndicesFromName(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
     const season = parseSeason(tyre.\u041B\u0435\u0442\u043E);
-    const model = resolveCanonicalTyreModel(
+    const runflatFromRow = runflatFromSemisotnovTyreRow(tyre);
+    const { modelText: modelForCanon, runflat } = applyRunflatToModelText(
       pickTyreModel(tyre.\u041C\u043E\u0434\u0435\u043B\u044C, nameForModel, normalizedBrand),
-      { brand: normalizedBrand, season }
-    ).display;
+      runflatFromRow
+    );
+    const model = resolveCanonicalTyreModel(modelForCanon, {
+      brand: normalizedBrand,
+      season
+    }).display;
     const title = buildTyreTitle(normalizedBrand, model, indices, keepYear);
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.\u0426\u0435\u043D\u0430, margin);
@@ -37913,7 +38110,7 @@ var transformTyres2 = (rawData, storeId) => {
       price: tyre.\u0426\u0435\u043D\u0430,
       sellingPrice,
       photoUrl: tyre.\u0424\u043E\u0442\u043E,
-      runflat: runflatFromSemisotnovTyreRow(tyre),
+      runflat,
       supplier: "\u0421\u0435\u043C\u0438\u0441\u043E\u0442\u043D\u043E\u0432"
     };
   });
@@ -38080,11 +38277,12 @@ var transformTyres3 = (rawData, storeId) => {
   return rawData.tires.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
     const season = parseSeason2(tyre.season);
-    const runflat = parseRunflat(tyre.runflat);
     let modelText = normalizeModelText(tyre.model);
-    if (runflat) {
-      modelText = stripRunflatMarkersFromModelText(modelText);
-    }
+    const { modelText: modelAfterRunflat, runflat } = applyRunflatToModelText(
+      modelText,
+      parseRunflat(tyre.runflat)
+    );
+    modelText = modelAfterRunflat;
     const model = resolveCanonicalTyreModel(modelText, {
       brand: normalizedBrand,
       season
@@ -38208,11 +38406,11 @@ var buildShinaSuTyre = (tyre, storeId) => {
   const code = String(tyre["\u041A\u043E\u0434"]).trim();
   const normalizedBrand = resolveCanonicalBrand(tyre["\u0411\u0440\u0435\u043D\u0434"]).display;
   const season = parseSeason3(tyre["\u0421\u0435\u0437\u043E\u043D\u043D\u043E\u0441\u0442\u044C"]);
-  const runflat = runflatFromShinaSuTyreRow(tyre);
+  const runflatFromRow = runflatFromShinaSuTyreRow(tyre);
   let modelText = normalizeModelText(tyre["\u041C\u043E\u0434\u0435\u043B\u044C"]);
-  if (runflat === true) {
-    modelText = stripRunflatMarkersFromModelText(modelText);
-  }
+  const runflatResolved = applyRunflatToModelText(modelText, runflatFromRow);
+  modelText = runflatResolved.modelText;
+  const runflat = runflatResolved.runflat;
   const model = resolveCanonicalTyreModel(modelText, {
     brand: normalizedBrand,
     season
@@ -38399,11 +38597,12 @@ var transformTyres5 = (rawData, storeId) => {
   return tyresArray.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
     const season = parseSeason4(tyre.season);
-    const runflat = parseRunflat2(tyre.runflat);
     let modelText = normalizeModelText(tyre.model);
-    if (runflat) {
-      modelText = stripRunflatMarkersFromModelText(modelText);
-    }
+    const { modelText: modelAfterRunflat, runflat } = applyRunflatToModelText(
+      modelText,
+      parseRunflat2(tyre.runflat)
+    );
+    modelText = modelAfterRunflat;
     const model = resolveCanonicalTyreModel(modelText, {
       brand: normalizedBrand,
       season

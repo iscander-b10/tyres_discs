@@ -32733,9 +32733,27 @@ function resolveCanonicalBrand(rawBrand) {
   return { key: trimmed.toLowerCase(), display: trimmed, known: false };
 }
 
-// src/services/suppliers/shared/modelCanonical.js
+// src/services/suppliers/shared/tyreModelCatalog/aliasIndex.js
 var collapseSpaces2 = (value) => value.trim().replace(/\s+/g, " ");
-var emptyModel = () => ({ key: null, display: null, known: false });
+function buildAliasIndex(entries) {
+  const index = /* @__PURE__ */ new Map();
+  for (const entry of entries) {
+    const tokens = [entry.display, ...entry.aliases];
+    for (const token of tokens) {
+      const folded = collapseSpaces2(String(token)).toLowerCase();
+      const prev = index.get(folded);
+      if (prev && prev.key !== entry.key) {
+        throw new Error(
+          `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
+        );
+      }
+      index.set(folded, entry);
+    }
+  }
+  return index;
+}
+
+// src/services/suppliers/shared/tyreModelCatalog/ikon/summer.js
 var IKON_SUMMER_TYRE_MODELS = [
   { key: "autograph aqua 3", display: "Autograph Aqua 3", aliases: [] },
   { key: "autograph aqua 3 suv", display: "Autograph Aqua 3 SUV", aliases: [] },
@@ -32822,6 +32840,8 @@ var IKON_SUMMER_TYRE_MODELS = [
     ]
   }
 ];
+
+// src/services/suppliers/shared/tyreModelCatalog/ikon/winter.js
 var IKON_WINTER_TYRE_MODELS = [
   { key: "autograph ice 10", display: "Autograph Ice 10", aliases: [] },
   { key: "autograph ice 10 suv", display: "Autograph Ice 10 SUV", aliases: [] },
@@ -32905,39 +32925,512 @@ var IKON_WINTER_TYRE_MODELS = [
     aliases: ["Nordman RS2 SUV (Character Snow 2 SUV)"]
   }
 ];
-function buildAliasIndex(entries) {
-  const index = /* @__PURE__ */ new Map();
-  for (const entry of entries) {
-    const tokens = [entry.display, ...entry.aliases];
-    for (const token of tokens) {
-      const folded = collapseSpaces2(String(token)).toLowerCase();
-      const prev = index.get(folded);
-      if (prev && prev.key !== entry.key) {
-        throw new Error(
-          `\u041A\u043E\u043B\u043B\u0438\u0437\u0438\u044F \u0430\u043B\u0438\u0430\u0441\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \xAB${folded}\xBB: ${prev.display} \u0438 ${entry.display}`
-        );
-      }
-      index.set(folded, entry);
-    }
+
+// src/services/suppliers/shared/tyreModelCatalog/yokohama/summer.js
+var YOKOHAMA_SUMMER_TYRE_MODELS = [
+  { key: "advan a10e", display: "Advan A10E", aliases: ["A10E"] },
+  { key: "advan apex v601", display: "Advan Apex V601", aliases: ["V601"] },
+  { key: "advan fleva v701", display: "Advan Fleva V701", aliases: ["V701"] },
+  { key: "advan st v802", display: "Advan ST V802", aliases: ["V802"] },
+  { key: "advan sport v103b", display: "Advan Sport V103B", aliases: ["V103B"] },
+  { key: "advan sport v103s", display: "Advan Sport V103S", aliases: ["V103S"] },
+  { key: "advan sport v105", display: "Advan Sport V105", aliases: ["V105"] },
+  { key: "advan sport v105e", display: "Advan Sport V105E", aliases: ["V105E"] },
+  { key: "advan sport v105s", display: "Advan Sport V105S", aliases: ["V105S"] },
+  { key: "advan sport v105t", display: "Advan Sport V105T", aliases: ["V105T"] },
+  { key: "advan sport v105w", display: "Advan Sport V105W", aliases: [] },
+  { key: "advan sport v107", display: "Advan Sport V107", aliases: ["V107"] },
+  { key: "advan sport v107a", display: "Advan Sport V107A", aliases: ["V107A"] },
+  { key: "advan sport v107c", display: "Advan Sport V107C", aliases: ["V107C"] },
+  { key: "advan sport v107d", display: "Advan Sport V107D", aliases: ["V107D"] },
+  { key: "advan sport v107e", display: "Advan Sport V107E", aliases: ["V107E"] },
+  { key: "advan v35a", display: "Advan V35A", aliases: ["V35A"] },
+  { key: "advan db v552", display: "Advan dB V552", aliases: ["V552"] },
+  { key: "advan db v553", display: "Advan dB V553", aliases: ["V553"] },
+  { key: "aspec a349a", display: "Aspec A349A", aliases: ["A349A"] },
+  { key: "avid gt s35a", display: "Avid GT S35A", aliases: ["S35A"] },
+  { key: "bluearth ae51", display: "BluEarth AE51", aliases: ["BluEarth-GT AE51", "AE51"] },
+  { key: "bluearth ae51a", display: "BluEarth AE51A", aliases: ["BluEarth-GT AE51A", "AE51A"] },
+  { key: "bluearth ae51b", display: "BluEarth AE51B", aliases: ["AE51B"] },
+  { key: "bluearth ae51e", display: "BluEarth AE51E", aliases: ["AE51E"] },
+  { key: "bluearth ae51h", display: "BluEarth AE51H", aliases: ["AE51H", "BluEarth-GT AE51H"] },
+  { key: "bluearth ae61", display: "BluEarth AE61", aliases: ["BluEarth-XT AE61", "AE61"] },
+  { key: "bluearth e70b", display: "BluEarth E70B", aliases: ["E70B"] },
+  { key: "bluearth e70bz", display: "BluEarth E70BZ", aliases: ["E70BZ"] },
+  { key: "bluearth e70n", display: "BluEarth E70N", aliases: ["E70N"] },
+  { key: "bluearth es32", display: "BluEarth ES32", aliases: ["BluEarth-Es ES32", "ES32"] },
+  { key: "bluearth es32a", display: "BluEarth ES32A", aliases: ["BluEarth-Es ES32A", "ES32A"] },
+  { key: "bluearth-van all season ry61", display: "BluEarth-Van All Season RY61", aliases: ["RY61"] },
+  { key: "bluearth-van ry55", display: "BluEarth-Van RY55", aliases: ["RY55"] },
+  { key: "db e70b", display: "dB E70B", aliases: [] },
+  { key: "db e70n", display: "dB E70N", aliases: ["dB decibel E70N"] },
+  { key: "geolandar a/t g015", display: "Geolandar A/T G015", aliases: ["G015 Geolandar A/T", "G015", "Geolandar AT G015"] },
+  { key: "geolandar a/t g018", display: "Geolandar A/T G018", aliases: ["G018 Geolandar A/T"] },
+  { key: "geolandar g051", display: "Geolandar G051", aliases: ["G051 Geolandar"] },
+  { key: "geolandar g056", display: "Geolandar G056", aliases: ["G056", "Geolandar H/T G056", "Geolandar HT G056"] },
+  { key: "geolandar g057", display: "Geolandar G057", aliases: ["G057", "Geolandar X-CV G057", "G-057"] },
+  { key: "geolandar g058", display: "Geolandar G058", aliases: ["Geolandar CV G058", "G058"] },
+  { key: "geolandar g061", display: "Geolandar G061", aliases: ["G061", "Geolandar CV 4S G061"] },
+  { key: "geolandar g055e suv", display: "Geolandar G055E SUV", aliases: ["Geolandar SUV G055E"] },
+  { key: "geolandar g31a", display: "Geolandar G31A", aliases: ["G31A", "G031A", "Geolandar A/T G031A", "Geolandar G031A"] },
+  { key: "geolandar g033v", display: "Geolandar G033V", aliases: ["G33V", "G033V", "Geolandar H/T G033V", "Geolandar HT G033"] },
+  { key: "geolandar g902", display: "Geolandar G902", aliases: ["G902"] },
+  { key: "geolandar g91a", display: "Geolandar G91A", aliases: ["G91A", "Geolandar G91AT", "Geolandar G91AV", "G91AT"] },
+  { key: "geolandar g91f", display: "Geolandar G91F", aliases: ["G91F"] },
+  { key: "geolandar g94", display: "Geolandar G94", aliases: [] },
+  { key: "geolandar g94bv", display: "Geolandar G94BV", aliases: ["G94BV"] },
+  { key: "geolandar g94cv", display: "Geolandar G94CV", aliases: [] },
+  { key: "geolandar g95a", display: "Geolandar G95A", aliases: [] },
+  { key: "geolandar g98e", display: "Geolandar G98E", aliases: ["G98E", "Geolandar G98EV", "G98EV"] },
+  { key: "geolandar x-mt g005", display: "Geolandar X-MT G005", aliases: [] },
+  { key: "parada spec-x pa02", display: "Parada Spec-X PA02", aliases: ["Parada 2", "PA02"] },
+  { key: "parada spec-x pa02j", display: "Parada Spec-X PA02J", aliases: ["PA02J"] }
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/yokohama/winter.js
+var YOKOHAMA_WINTER_TYRE_MODELS = [
+  { key: "advan winter v907", display: "Advan Winter V907", aliases: ["V907"] },
+  {
+    key: "bluearth winter v905",
+    display: "BluEarth Winter V905",
+    aliases: ["V905", "BluEarth*Winter V905"]
+  },
+  {
+    key: "bluearth winter v906",
+    display: "BluEarth Winter V906",
+    aliases: ["V906", "BluEarth*Winter V906"]
+  },
+  {
+    key: "geolandar i/t-s g073",
+    display: "Geolandar i/T-S G073",
+    aliases: ["G073", "Geolandar I/T (G073)"]
+  },
+  {
+    key: "iceguard g075",
+    display: "iceGUARD G075",
+    aliases: ["G075", "iceGuard Studless G075"]
+  },
+  {
+    key: "iceguard g075 (2016-2020)",
+    display: "iceGUARD G075 (2016-2020)",
+    aliases: ["G075 (2016-2020)"]
+  },
+  {
+    key: "iceguard g075 suv",
+    display: "IceGUARD G075 SUV",
+    aliases: ["IceGUARD SUV G075"]
+  },
+  { key: "iceguard ig30", display: "iceGUARD IG30", aliases: ["IG30"] },
+  {
+    key: "iceguard ig50",
+    display: "iceGUARD IG50",
+    aliases: ["IG50", "IceGUARD IG-50"]
+  },
+  {
+    key: "iceguard ig50 plus",
+    display: "iceGUARD IG50 PLUS",
+    aliases: ["IG50+", "Ice Guard IG50 plus", "iceGuard Studless iG50+"]
+  },
+  {
+    key: "iceguard ig55",
+    display: "iceGUARD IG55",
+    aliases: ["IG55", "Ice Guard IG55", "iceGuard Stud iG55", "IceGUARD IG-55"]
+  },
+  {
+    key: "iceguard ig60",
+    display: "iceGUARD IG60",
+    aliases: [
+      "IG60",
+      "IceGuard Studless IG60",
+      "iceGuard Studless iG60",
+      "IceGUARD IG-60"
+    ]
+  },
+  {
+    key: "iceguard ig60a",
+    display: "iceGUARD IG60A",
+    aliases: ["IG60A", "iceGuard Studless iG60A", "IceGUARD IG-60A"]
+  },
+  {
+    key: "iceguard ig65",
+    display: "iceGUARD IG65",
+    aliases: ["IG65", "Ice Guard IG65", "iceGuard Stud iG65", "IceGUARD IG-65"]
+  },
+  {
+    key: "iceguard ig70",
+    display: "iceGUARD IG70",
+    aliases: ["IG70", "Ice Guard IG70", "iceGUARD iG-70"]
+  },
+  {
+    key: "iceguard ig70a",
+    display: "iceGUARD IG70A",
+    aliases: ["IG70A", "Ice Guard IG70A", "iceGUARD iG-70A"]
+  },
+  { key: "w.drive v902", display: "W.drive V902", aliases: ["V902"] }
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/pirelli/summer.js
+var PIRELLI_SUMMER_TYRE_MODELS = [
+  {
+    key: "cinturato p1",
+    display: "Cinturato P1",
+    aliases: [
+      "CINTURATO P1 (KS)",
+      "Cinturato P1 Verde",
+      "P1cintVerde",
+      "CINTURATO P1 VERDE"
+    ]
+  },
+  {
+    key: "cinturato p7",
+    display: "Cinturato P7",
+    aliases: ["P7cint"]
+  },
+  {
+    key: "cinturato p7 new (p7c2)",
+    display: "Cinturato P7 New (P7C2)",
+    aliases: [
+      "Cinturato P7 NEW",
+      "P7C2cint",
+      "Cinturato P7 (P7C2)",
+      "CINTURATO-P7 (P7C2)"
+    ]
+  },
+  {
+    key: "cinturato p7 elt",
+    display: "Cinturato P7 ELT",
+    aliases: []
+  },
+  { key: "powergy", display: "Powergy", aliases: [] },
+  {
+    key: "p zero",
+    display: "P Zero",
+    aliases: [
+      "P ZERO (MO)",
+      "P ZERO (MOE)",
+      "P ZERO (N0)",
+      "P ZERO (N1)",
+      "P ZERO (RO1)",
+      "P ZERO \u2729"
+    ]
+  },
+  {
+    key: "p zero (pz4)",
+    display: "P Zero (PZ4)",
+    aliases: [
+      "PZ4",
+      "P-ZERO (PZ4)",
+      "P-ZERO (PZ4)(KS)",
+      "P-ZERO (PZ4) elt"
+    ]
+  },
+  {
+    key: "p zero (pz4) luxury saloon",
+    display: "P Zero (PZ4) Luxury Saloon",
+    aliases: [
+      "P ZERO PZ4 LUXURY SALOON",
+      "P Zero Luxury Saloon",
+      "P Zero L.S. (Luxury Saloon)"
+    ]
+  },
+  {
+    key: "p zero (pz4) sports car",
+    display: "P Zero (PZ4) Sports Car",
+    aliases: ["P ZERO PZ4 SPORTS CAR", "P Zero Sports Car"]
+  },
+  {
+    key: "p zero (pz4) noise cancelling system",
+    display: "P Zero (PZ4) Noise cancelling system",
+    aliases: [
+      "PZ4 Noise cancelling system",
+      "P ZERO ncs",
+      "P-ZERO (PZ4) ncs",
+      "P-ZERO (PZ4) ncs (KS)"
+    ]
+  },
+  {
+    key: "p zero (pz4) (2019)",
+    display: "P Zero (PZ4) (2019)",
+    aliases: ["P-ZERO (PZ4) (2019)"]
+  },
+  {
+    key: "scorpion",
+    display: "Scorpion",
+    aliases: []
+  },
+  {
+    key: "scorpion verde",
+    display: "Scorpion Verde",
+    aliases: [
+      "S-VERD",
+      "SCORPION VERDE (MO)",
+      "SCORPION VERDE (VOL)",
+      "SCORPION VERDE s-i"
+    ]
+  },
+  {
+    key: "scorpion all terrain plus",
+    display: "Scorpion All Terrain Plus",
+    aliases: [
+      "S-A/T +",
+      "SCORPION All Terrain +",
+      "SCORPION A/T+",
+      "SCORPION A/T+ (KS)"
+    ]
+  },
+  {
+    key: "scorpion atr",
+    display: "Scorpion ATR",
+    aliases: ["S-ATR"]
+  },
+  {
+    key: "scorpion ms",
+    display: "Scorpion MS",
+    aliases: []
+  },
+  {
+    key: "scorpion verde all season",
+    display: "Scorpion Verde All Season",
+    aliases: [
+      "S-VEas",
+      "Scorpion Verde All-Season",
+      "SCORPION VERDE ALL SEASON (KS)",
+      "SCORPION VERDE ALL SEASON (LR)"
+    ]
+  },
+  {
+    key: "p zero rosso",
+    display: "P Zero Rosso",
+    aliases: []
+  },
+  {
+    key: "carrier",
+    display: "Carrier",
+    aliases: []
+  },
+  {
+    key: "cinturato all season sf 2",
+    display: "Cinturato All Season SF 2",
+    aliases: []
+  },
+  {
+    key: "scorpion zero",
+    display: "Scorpion Zero",
+    aliases: ["S-ZERO", "S-ZERO (MO1)"]
+  },
+  {
+    key: "scorpion zero asimmetrico",
+    display: "Scorpion Zero Asimmetrico",
+    aliases: ["S-ZERO a"]
+  },
+  {
+    key: "scorpion zero all season",
+    display: "Scorpion Zero All Season",
+    aliases: ["Scorpion Zero All-Season"]
+  },
+  {
+    key: "scorpion zero all season noise cancelling system",
+    display: "Scorpion Zero All Season Noise cancelling system",
+    aliases: []
   }
-  return index;
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/pirelli/winter.js
+var PIRELLI_WINTER_TYRE_MODELS = [
+  {
+    key: "ice zero",
+    display: "Ice Zero",
+    aliases: ["WIceZE", "Winter Ice Zero"]
+  },
+  {
+    key: "ice zero fr",
+    display: "Ice Zero FR",
+    aliases: ["WIceFR", "Winter Ice Zero FR", "ICE ZERO FRICTION"]
+  },
+  {
+    key: "ice zero fr 3",
+    display: "Ice Zero FR 3",
+    aliases: ["WIceFR 3", "Winter Ice Zero FR 3", "ICE ZERO FRICTION 3"]
+  },
+  {
+    key: "ice zero 2",
+    display: "Ice Zero 2",
+    aliases: ["WIceZE2"]
+  },
+  {
+    key: "p zero winter",
+    display: "P Zero Winter",
+    aliases: []
+  },
+  {
+    key: "p zero winter 2",
+    display: "P Zero Winter 2",
+    aliases: ["PZERO WINTER 2"]
+  },
+  {
+    key: "scorpion ice zero 2",
+    display: "Scorpion Ice Zero 2",
+    aliases: ["WSIceZE2"]
+  },
+  {
+    key: "scorpion winter",
+    display: "Scorpion Winter",
+    aliases: [
+      "Scorpion Winter_",
+      "S-WNT",
+      "SCORPION WINTER (N0)",
+      "SCORPION WINTER (MO)",
+      "SCORPION WINTER (AO)",
+      "SCORPION WINTER (J)"
+    ]
+  },
+  {
+    key: "scorpion winter (2024\u0433)",
+    display: "Scorpion Winter (2024\u0433)",
+    aliases: ["SCORPION WINTER \u2729 2024"]
+  },
+  {
+    key: "scorpion winter 2",
+    display: "Scorpion Winter 2",
+    aliases: ["S-WNT 2"]
+  },
+  {
+    key: "scorpion winter 2 noise cancelling system",
+    display: "Scorpion Winter 2 Noise cancelling system",
+    aliases: []
+  },
+  {
+    key: "scorpion winter 3 noise cancelling system",
+    display: "Scorpion Winter 3 Noise cancelling system",
+    aliases: []
+  },
+  {
+    key: "winter sottozero iii",
+    display: "Winter Sottozero III",
+    aliases: [
+      "WSZer3",
+      "Winter SottoZero Serie III",
+      "WINTER SOTTOZERO III (N0)",
+      "WINTER SOTTOZERO III \u2729"
+    ]
+  },
+  {
+    key: "winter sottozero ii",
+    display: "Winter Sottozero II",
+    aliases: ["WINTER SOTTOZERO II (MO)", "WINTER SOTTOZERO II (N0)"]
+  },
+  {
+    key: "winter cinturato",
+    display: "Winter Cinturato",
+    aliases: ["CINTURATO WINTER"]
+  },
+  {
+    key: "winter cinturato 2",
+    display: "Winter Cinturato 2",
+    aliases: []
+  },
+  {
+    key: "pirelli winter chrono",
+    display: "Pirelli Winter Chrono",
+    aliases: ["W-CHRO"]
+  },
+  {
+    key: "scorpion ice&snow",
+    display: "Scorpion Ice&Snow",
+    aliases: []
+  },
+  {
+    key: "scorpion verde all season",
+    display: "Scorpion Verde All Season",
+    aliases: [
+      "S-VEas",
+      "Scorpion Verde All-Season",
+      "SCORPION VERDE ALL SEASON (KS)",
+      "SCORPION VERDE ALL SEASON (LR)"
+    ]
+  },
+  {
+    key: "scorpion zero all season",
+    display: "Scorpion Zero All Season",
+    aliases: ["Scorpion Zero All-Season"]
+  },
+  {
+    key: "scorpion zero all season noise cancelling system",
+    display: "Scorpion Zero All Season Noise cancelling system",
+    aliases: []
+  }
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/formula/summer.js
+var FORMULA_SUMMER_TYRE_MODELS = [
+  {
+    key: "energy",
+    display: "Energy",
+    aliases: ["Formula Energy", "Formula  Energy"]
+  },
+  {
+    key: "energy (2023-2024)",
+    display: "Energy (2023-2024)",
+    aliases: ["ENERGY 2023-2024"]
+  },
+  {
+    key: "rosso",
+    display: "Rosso",
+    aliases: ["Formula Rosso", "Formula  Rosso"]
+  }
+];
+
+// src/services/suppliers/shared/tyreModelCatalog/formula/winter.js
+var FORMULA_WINTER_TYRE_MODELS = [];
+
+// src/services/suppliers/shared/modelCanonical.js
+var emptyModel = () => ({ key: null, display: null, known: false });
+var BRAND_TYRE_CATALOGS = {
+  Ikon: {
+    summer: IKON_SUMMER_TYRE_MODELS,
+    winter: IKON_WINTER_TYRE_MODELS
+  },
+  Yokohama: {
+    summer: YOKOHAMA_SUMMER_TYRE_MODELS,
+    winter: YOKOHAMA_WINTER_TYRE_MODELS
+  },
+  Pirelli: {
+    summer: PIRELLI_SUMMER_TYRE_MODELS,
+    winter: PIRELLI_WINTER_TYRE_MODELS
+  },
+  Formula: {
+    summer: FORMULA_SUMMER_TYRE_MODELS,
+    winter: FORMULA_WINTER_TYRE_MODELS
+  }
+};
+function buildSeasonIndexes(entries) {
+  return {
+    summer: buildAliasIndex(entries.summer),
+    winter: buildAliasIndex(entries.winter)
+  };
 }
-var ikonSummerTyreIndex = buildAliasIndex(IKON_SUMMER_TYRE_MODELS);
-var ikonWinterTyreIndex = buildAliasIndex(IKON_WINTER_TYRE_MODELS);
+var brandTyreIndexes = Object.fromEntries(
+  Object.entries(BRAND_TYRE_CATALOGS).map(([brand, entries]) => [
+    brand,
+    buildSeasonIndexes(entries)
+  ])
+);
 function normalizeSeason(season) {
   if (season == null || season === "") return "";
   return collapseSpaces2(String(season)).toLowerCase();
 }
-function lookupIkonEntry(trimmed, season) {
+function lookupCatalogEntry(brandDisplay, trimmed, season) {
+  const indexes = brandTyreIndexes[brandDisplay];
+  if (!indexes) return void 0;
   const folded = trimmed.toLowerCase();
   const s = normalizeSeason(season);
   if (s === "w") {
-    return ikonWinterTyreIndex.get(folded);
+    return indexes.winter.get(folded);
   }
   if (s === "s") {
-    return ikonSummerTyreIndex.get(folded);
+    return indexes.summer.get(folded);
   }
-  return ikonSummerTyreIndex.get(folded) ?? ikonWinterTyreIndex.get(folded);
+  return indexes.summer.get(folded) ?? indexes.winter.get(folded);
 }
 function passthrough(rawModel) {
   if (rawModel == null || rawModel === "") {
@@ -32957,14 +33450,14 @@ function resolveCanonicalTyreModel(rawModel, { brand, season } = {}) {
     return emptyModel();
   }
   const brandDisplay = brand != null ? collapseSpaces2(String(brand)) : "";
-  if (brandDisplay !== "Ikon") {
-    return passthrough(rawModel);
-  }
   const trimmed = collapseSpaces2(rawModel);
   if (!trimmed) {
     return emptyModel();
   }
-  const entry = lookupIkonEntry(trimmed, season);
+  if (!BRAND_TYRE_CATALOGS[brandDisplay]) {
+    return passthrough(rawModel);
+  }
+  const entry = lookupCatalogEntry(brandDisplay, trimmed, season);
   if (entry) {
     return { key: entry.key, display: entry.display, known: true };
   }
@@ -37209,6 +37702,50 @@ var joinBrandAndModel = (brand, model) => {
   return `${brandStr} ${modelStr}`;
 };
 
+// src/services/suppliers/shared/runflatFromSupplierText.js
+var RUN_FLAT_TEXT = /run\s*flat|runflat/i;
+var RUN_FLAT_IN_TEXT = /(?:run\s*flat|runflat)\s*✩?/iu;
+var SEMISOTNOV_RF_TOKEN = /(?:^|\s)RF(?:\s|$|[?.])/i;
+var RUN_FLAT_PHRASE_STRIP = /(?:run\s*flat|runflat)\s*✩?/giu;
+function modelTextContainsRunflatMarker(text) {
+  const s = String(text ?? "");
+  if (RUN_FLAT_IN_TEXT.test(s)) return true;
+  return SEMISOTNOV_RF_TOKEN.test(s);
+}
+function applyRunflatToModelText(modelText, runflatFromField = false) {
+  const fromField = runflatFromField === true;
+  const fromModel = modelTextContainsRunflatMarker(modelText);
+  const runflat = fromField || fromModel;
+  let text = String(modelText ?? "");
+  if (!runflat) {
+    return { modelText: text.replace(/\s+/g, " ").trim(), runflat: false };
+  }
+  text = stripRunflatMarkersFromModelText(text);
+  return { modelText: text.replace(/\s+/g, " ").trim(), runflat: true };
+}
+function stripRunflatMarkersFromModelText(text, options = {}) {
+  const stripOnlyIfRunflatKnown = options.stripOnlyIfRunflatKnown === true;
+  const runflatKnown = options.runflatKnown === true;
+  let result = String(text ?? "");
+  if (stripOnlyIfRunflatKnown && !runflatKnown) {
+    return result.replace(/\s+/g, " ").trim();
+  }
+  result = result.replace(RUN_FLAT_PHRASE_STRIP, " ");
+  result = result.replace(new RegExp(SEMISOTNOV_RF_TOKEN.source, "gi"), " ");
+  return result.replace(/\s+/g, " ").trim();
+}
+function runflatFromShinaSuTyreRow(row) {
+  const model = String(row?.["\u041C\u043E\u0434\u0435\u043B\u044C"] ?? "");
+  const nomenclature = String(row?.["\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430"] ?? "");
+  return RUN_FLAT_TEXT.test(model) || RUN_FLAT_TEXT.test(nomenclature);
+}
+function runflatFromSemisotnovTyreRow(tyre) {
+  const model = String(tyre?.\u041C\u043E\u0434\u0435\u043B\u044C ?? "");
+  const name = String(tyre?.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 ?? "");
+  if (RUN_FLAT_TEXT.test(model) || RUN_FLAT_TEXT.test(name)) return true;
+  return SEMISOTNOV_RF_TOKEN.test(name) || SEMISOTNOV_RF_TOKEN.test(model);
+}
+
 // src/services/suppliers/shinservice/transformers.js
 var transformTyres = (rawData, storeId) => {
   if (!rawData.tyre || !Array.isArray(rawData.tyre)) {
@@ -37221,7 +37758,13 @@ var transformTyres = (rawData, storeId) => {
       diameter = diameter.slice(0, -1) + "C";
     }
     const brand = resolveCanonicalBrand(tyre.brand).display;
-    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+    let modelText = normalizeModelText(tyre.model);
+    const { modelText: modelAfterRunflat, runflat } = applyRunflatToModelText(
+      modelText,
+      tyre.runflat === true
+    );
+    modelText = modelAfterRunflat;
+    const model = resolveCanonicalTyreModel(modelText, {
       brand,
       season: tyre.season
     }).display;
@@ -37246,7 +37789,7 @@ var transformTyres = (rawData, storeId) => {
       websitePrice: tyre.priceRetail,
       sellingPrice,
       photoUrl: tyre.photoUrl,
-      runflat: tyre.runflat,
+      runflat,
       supplier: "\u0428\u0438\u043D\u0441\u0435\u0440\u0432\u0438\u0441"
     };
   });
@@ -37307,21 +37850,6 @@ var transformDiscs = (rawData, storeId) => {
     };
   });
 };
-
-// src/services/suppliers/shared/runflatFromSupplierText.js
-var RUN_FLAT_TEXT = /run\s*flat|runflat/i;
-var SEMISOTNOV_RF_TOKEN = /(?:^|\s)RF(?:\s|$|[?.])/i;
-function runflatFromShinaSuTyreRow(row) {
-  const model = String(row?.["\u041C\u043E\u0434\u0435\u043B\u044C"] ?? "");
-  const nomenclature = String(row?.["\u041D\u043E\u043C\u0435\u043D\u043A\u043B\u0430\u0442\u0443\u0440\u0430"] ?? "");
-  return RUN_FLAT_TEXT.test(model) || RUN_FLAT_TEXT.test(nomenclature);
-}
-function runflatFromSemisotnovTyreRow(tyre) {
-  const model = String(tyre?.\u041C\u043E\u0434\u0435\u043B\u044C ?? "");
-  const name = String(tyre?.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435 ?? "");
-  if (RUN_FLAT_TEXT.test(model) || RUN_FLAT_TEXT.test(name)) return true;
-  return SEMISOTNOV_RF_TOKEN.test(name) || SEMISOTNOV_RF_TOKEN.test(model);
-}
 
 // src/services/suppliers/semisotnov/transformers.js
 var parseTyreSize = (sizeStr) => {
@@ -37387,8 +37915,6 @@ var cleanTyreModelCandidate = (text, brand) => {
     ""
   ).trim();
   rest = rest.replace(/(?:^|\s)кам\.$/iu, "").trim();
-  rest = rest.replace(/(?:^|\s)RF$/i, "").trim();
-  rest = rest.replace(/\s+/g, " ").trim();
   return normalizeModelText(rest);
 };
 var LOAD_SPEED_TOKEN_RE = /^(\d{2,3}(?:\/\d{2,3})?)([A-Za-zА-Яа-яЁё])$/u;
@@ -37442,10 +37968,15 @@ var transformTyres2 = (rawData, storeId) => {
     const keepYear = hasYearMarker(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
     const { indices, rest: nameForModel } = extractIndicesFromName(tyre.\u041D\u0430\u0438\u043C\u0435\u043D\u043E\u0432\u0430\u043D\u0438\u0435);
     const season = parseSeason(tyre.\u041B\u0435\u0442\u043E);
-    const model = resolveCanonicalTyreModel(
+    const runflatFromRow = runflatFromSemisotnovTyreRow(tyre);
+    const { modelText: modelForCanon, runflat } = applyRunflatToModelText(
       pickTyreModel(tyre.\u041C\u043E\u0434\u0435\u043B\u044C, nameForModel, normalizedBrand),
-      { brand: normalizedBrand, season }
-    ).display;
+      runflatFromRow
+    );
+    const model = resolveCanonicalTyreModel(modelForCanon, {
+      brand: normalizedBrand,
+      season
+    }).display;
     const title = buildTyreTitle(normalizedBrand, model, indices, keepYear);
     const margin = getMargin(normalizedBrand, storeId);
     const sellingPrice = calculateSellingPrice(tyre.\u0426\u0435\u043D\u0430, margin);
@@ -37465,7 +37996,7 @@ var transformTyres2 = (rawData, storeId) => {
       price: tyre.\u0426\u0435\u043D\u0430,
       sellingPrice,
       photoUrl: tyre.\u0424\u043E\u0442\u043E,
-      runflat: runflatFromSemisotnovTyreRow(tyre),
+      runflat,
       supplier: "\u0421\u0435\u043C\u0438\u0441\u043E\u0442\u043D\u043E\u0432"
     };
   });
@@ -37632,7 +38163,13 @@ var transformTyres3 = (rawData, storeId) => {
   return rawData.tires.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
     const season = parseSeason2(tyre.season);
-    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+    let modelText = normalizeModelText(tyre.model);
+    const { modelText: modelAfterRunflat, runflat } = applyRunflatToModelText(
+      modelText,
+      parseRunflat(tyre.runflat)
+    );
+    modelText = modelAfterRunflat;
+    const model = resolveCanonicalTyreModel(modelText, {
       brand: normalizedBrand,
       season
     }).display;
@@ -37666,7 +38203,7 @@ var transformTyres3 = (rawData, storeId) => {
       websitePrice: tyre.price_krd_rozn,
       sellingPrice,
       photoUrl: tyre.img_big_my,
-      runflat: parseRunflat(tyre.runflat),
+      runflat,
       supplier: "\u0424\u043E\u0440\u0442\u043E\u0447\u043A\u0438"
     };
   });
@@ -37709,6 +38246,30 @@ var transformDiscs3 = (rawData, storeId) => {
 };
 
 // src/services/suppliers/ShinaSu/transformers.js
+var TYRE_REQUIRED_FIELDS = [
+  "\u0421\u0435\u0437\u043E\u043D\u043D\u043E\u0441\u0442\u044C",
+  "\u0426\u0435\u043D\u0430",
+  "\u0418\u043D\u0434\u0435\u043A\u0441 \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0438",
+  "\u0418\u043D\u0434\u0435\u043A\u0441 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438"
+];
+var DISC_REQUIRED_FIELDS = ["\u0426\u0435\u043D\u0430"];
+var isBlankRequiredValue = (value) => {
+  if (value === null || value === void 0) return true;
+  return typeof value === "string" && value.trim() === "";
+};
+var firstMissingRequiredField = (row, fields) => {
+  for (const field of fields) {
+    if (isBlankRequiredValue(row[field])) return field;
+  }
+  return null;
+};
+var warnSkippedRows = (category, counts, fields) => {
+  const reported = fields.filter((field) => counts[field]);
+  if (reported.length === 0) return;
+  const total = reported.reduce((sum, field) => sum + counts[field], 0);
+  const detail = reported.map((field) => `${field} (${counts[field]})`).join(", ");
+  console.warn(`\u0428\u0438\u043D\u0430\u0421\u0443: \u043F\u0440\u043E\u043F\u0443\u0449\u0435\u043D\u043E \u0441\u0442\u0440\u043E\u043A (${category}): ${total}; \u043F\u043E\u043B\u044F: ${detail}`);
+};
 var parsePrice = (priceStr) => {
   return parseInt(priceStr.split(".")[0], 10);
 };
@@ -37727,6 +38288,56 @@ var parseDiameter = (diametr, isCommercial = false) => {
 };
 var parseIndexLoad = (il) => il.split("/")[0];
 var parseIndexSpeed = (is) => is.split("/")[0];
+var buildShinaSuTyre = (tyre, storeId) => {
+  const code = String(tyre["\u041A\u043E\u0434"]).trim();
+  const normalizedBrand = resolveCanonicalBrand(tyre["\u0411\u0440\u0435\u043D\u0434"]).display;
+  const season = parseSeason3(tyre["\u0421\u0435\u0437\u043E\u043D\u043D\u043E\u0441\u0442\u044C"]);
+  const runflatFromRow = runflatFromShinaSuTyreRow(tyre);
+  let modelText = normalizeModelText(tyre["\u041C\u043E\u0434\u0435\u043B\u044C"]);
+  const runflatResolved = applyRunflatToModelText(modelText, runflatFromRow);
+  modelText = runflatResolved.modelText;
+  const runflat = runflatResolved.runflat;
+  const model = resolveCanonicalTyreModel(modelText, {
+    brand: normalizedBrand,
+    season
+  }).display;
+  const loadIndex = parseIndexLoad(tyre["\u0418\u043D\u0434\u0435\u043A\u0441 \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0438"]).trim();
+  const speedIndex = parseIndexSpeed(tyre["\u0418\u043D\u0434\u0435\u043A\u0441 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438"]).trim();
+  const profile = tyre["\u0412\u044B\u0441\u043E\u0442\u0430"];
+  const width = tyre["\u0428\u0438\u0440\u0438\u043D\u0430"];
+  const isCommercial = isCommercialTyre(tyre);
+  const diameter = parseDiameter(tyre["\u0414\u0438\u0430\u043C\u0435\u0442\u0440"], isCommercial);
+  const spikes = parseSpikes3(tyre["\u041D\u0430\u043B\u0438\u0447\u0438\u0435 \u0448\u0438\u043F\u043E\u0432"]);
+  const photoUrl = String(tyre["\u0424\u043E\u0442\u043E"]).trim();
+  const price = parsePrice(tyre["\u0426\u0435\u043D\u0430"]);
+  const amount = String(tyre["\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E"]);
+  const title = `${normalizedBrand ?? ""} ${model ?? ""} ${loadIndex}${speedIndex}`.replace(/\s+/g, " ").trim();
+  let sizeTitle = "";
+  if (width && profile && diameter) {
+    sizeTitle = `${width}/${profile}${diameter}`;
+  }
+  const margin = getMargin(normalizedBrand, storeId);
+  const sellingPrice = calculateSellingPrice(price, margin);
+  return {
+    id: `shinasu_${code}`,
+    code,
+    width,
+    profile,
+    diameter,
+    season,
+    brand: normalizedBrand,
+    model,
+    title,
+    sizeTitle,
+    price,
+    sellingPrice,
+    amount,
+    photoUrl,
+    spikes,
+    runflat,
+    supplier: "\u0428\u0438\u043D\u0430\u0421\u0443"
+  };
+};
 var transformTyres4 = (rawData, storeId) => {
   if (!Array.isArray(rawData)) {
     throw new Error("\u041D\u0435\u0432\u0435\u0440\u043D\u0430\u044F \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0430 \u0434\u0430\u043D\u043D\u044B\u0445 \u043E\u0442 \u0428\u0438\u043D\u0430\u0421\u0443");
@@ -37736,51 +38347,18 @@ var transformTyres4 = (rawData, storeId) => {
     const code = String(row["\u041A\u043E\u0434"] || "").trim();
     return group === "\u041B\u0435\u0433\u043A\u043E\u0432\u044B\u0435 \u0448\u0438\u043D\u044B" && code;
   });
-  return tyresData.map((tyre) => {
-    const code = String(tyre["\u041A\u043E\u0434"]).trim();
-    const normalizedBrand = resolveCanonicalBrand(tyre["\u0411\u0440\u0435\u043D\u0434"]).display;
-    const season = parseSeason3(tyre["\u0421\u0435\u0437\u043E\u043D\u043D\u043E\u0441\u0442\u044C"]);
-    const model = resolveCanonicalTyreModel(normalizeModelText(tyre["\u041C\u043E\u0434\u0435\u043B\u044C"]), {
-      brand: normalizedBrand,
-      season
-    }).display;
-    const loadIndex = parseIndexLoad(tyre["\u0418\u043D\u0434\u0435\u043A\u0441 \u043D\u0430\u0433\u0440\u0443\u0437\u043A\u0438"]).trim();
-    const speedIndex = parseIndexSpeed(tyre["\u0418\u043D\u0434\u0435\u043A\u0441 \u0441\u043A\u043E\u0440\u043E\u0441\u0442\u0438"]).trim();
-    const profile = tyre["\u0412\u044B\u0441\u043E\u0442\u0430"];
-    const width = tyre["\u0428\u0438\u0440\u0438\u043D\u0430"];
-    const isCommercial = isCommercialTyre(tyre);
-    const diameter = parseDiameter(tyre["\u0414\u0438\u0430\u043C\u0435\u0442\u0440"], isCommercial);
-    const spikes = parseSpikes3(tyre["\u041D\u0430\u043B\u0438\u0447\u0438\u0435 \u0448\u0438\u043F\u043E\u0432"]);
-    const photoUrl = String(tyre["\u0424\u043E\u0442\u043E"]).trim();
-    const price = parsePrice(tyre["\u0426\u0435\u043D\u0430"]);
-    const amount = String(tyre["\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E"]);
-    const title = `${normalizedBrand ?? ""} ${model ?? ""} ${loadIndex}${speedIndex}`.replace(/\s+/g, " ").trim();
-    let sizeTitle = "";
-    if (width && profile && diameter) {
-      sizeTitle = `${width}/${profile}${diameter}`;
+  const skipped = {};
+  const items = [];
+  for (const tyre of tyresData) {
+    const missing = firstMissingRequiredField(tyre, TYRE_REQUIRED_FIELDS);
+    if (missing) {
+      skipped[missing] = (skipped[missing] || 0) + 1;
+      continue;
     }
-    const margin = getMargin(normalizedBrand, storeId);
-    const sellingPrice = calculateSellingPrice(price, margin);
-    return {
-      id: `shinasu_${code}`,
-      code,
-      width,
-      profile,
-      diameter,
-      season,
-      brand: normalizedBrand,
-      model,
-      title,
-      sizeTitle,
-      price,
-      sellingPrice,
-      amount,
-      photoUrl,
-      spikes,
-      runflat: runflatFromShinaSuTyreRow(tyre),
-      supplier: "\u0428\u0438\u043D\u0430\u0421\u0443"
-    };
-  });
+    items.push(buildShinaSuTyre(tyre, storeId));
+  }
+  warnSkippedRows("\u0448\u0438\u043D\u044B", skipped, TYRE_REQUIRED_FIELDS);
+  return items;
 };
 var parseNumber = (value) => {
   const normalized = String(value).trim().replace(",", ".");
@@ -37809,6 +38387,45 @@ var parseDiskType = (rawType, brand) => {
   }
   return STAMPED_DISC_BRANDS2.has(String(brand ?? "").trim()) ? "\u0428\u0442\u0430\u043C\u043F\u043E\u0432\u0430\u043D\u043D\u044B\u0439" : "\u041B\u0438\u0442\u043E\u0439";
 };
+var buildShinaSuDisc = (disc, storeId) => {
+  const code = disc["\u041A\u043E\u0434"];
+  const brand = resolveCanonicalBrand(disc["\u0411\u0440\u0435\u043D\u0434"]).display;
+  const model = normalizeModelText(disc["\u041C\u043E\u0434\u0435\u043B\u044C"]);
+  const width = disc["\u0428\u0438\u0440\u0438\u043D\u0430"];
+  const diameter = parseDiameter(disc["\u0414\u0438\u0430\u043C\u0435\u0442\u0440"]);
+  const diskType = parseDiskType(disc["\u0422\u0438\u043F \u0434\u0438\u0441\u043A\u0430"], brand);
+  const dia = parseDIA(disc["DIA"]);
+  const et = disc["\u0412\u044B\u043B\u0435\u0442"];
+  const color = disc["\u0426\u0432\u0435\u0442"];
+  const pn = disc["\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0431\u043E\u043B\u0442\u043E\u0432"];
+  const pcd = parsePCD(disc["\u0414\u0438\u0430\u043C\u0435\u0442\u0440 \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439"]);
+  const photoUrl = disc["\u0424\u043E\u0442\u043E"];
+  const price = parsePrice(disc["\u0426\u0435\u043D\u0430"]);
+  const amount = disc["\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E"];
+  const title = `${brand ?? ""} ${model ?? ""}`.replace(/\s+/g, " ").trim();
+  const sizeTitle = `${diameter} / ${width}J PCD ${pn}x${pcd} ET ${et} \u0426\u041E ${dia}`;
+  return {
+    id: `shinasu_${code}`,
+    code,
+    brand,
+    model,
+    diameter,
+    width,
+    pn,
+    pcd,
+    et,
+    cb: dia,
+    diskType,
+    color,
+    amount,
+    title,
+    sizeTitle,
+    price,
+    sellingPrice: calculateSellingPrice(price, getDiscMargin(storeId)),
+    photoUrl,
+    supplier: "\u0428\u0438\u043D\u0430\u0421\u0443"
+  };
+};
 var transformDiscs4 = (rawData, storeId) => {
   if (!Array.isArray(rawData)) {
     throw new Error("\u041D\u0435\u0432\u0435\u0440\u043D\u0430\u044F \u0441\u0442\u0440\u0443\u043A\u0442\u0443\u0440\u0430 \u0434\u0430\u043D\u043D\u044B\u0445 \u043E\u0442 \u0428\u0438\u043D\u0430\u0421\u0443");
@@ -37818,52 +38435,21 @@ var transformDiscs4 = (rawData, storeId) => {
     const code = String(row["\u041A\u043E\u0434"] || "").trim();
     return group === "\u0414\u0438\u0441\u043A\u0438" && code;
   });
-  return discsData.map((disc) => {
-    const code = disc["\u041A\u043E\u0434"];
-    const brand = resolveCanonicalBrand(disc["\u0411\u0440\u0435\u043D\u0434"]).display;
-    const model = normalizeModelText(disc["\u041C\u043E\u0434\u0435\u043B\u044C"]);
-    const width = disc["\u0428\u0438\u0440\u0438\u043D\u0430"];
-    const diameter = parseDiameter(disc["\u0414\u0438\u0430\u043C\u0435\u0442\u0440"]);
-    const diskType = parseDiskType(disc["\u0422\u0438\u043F \u0434\u0438\u0441\u043A\u0430"], brand);
-    const dia = parseDIA(disc["DIA"]);
-    const et = disc["\u0412\u044B\u043B\u0435\u0442"];
-    const color = disc["\u0426\u0432\u0435\u0442"];
-    const pn = disc["\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E \u0431\u043E\u043B\u0442\u043E\u0432"];
-    const pcd = parsePCD(disc["\u0414\u0438\u0430\u043C\u0435\u0442\u0440 \u043E\u0442\u0432\u0435\u0440\u0441\u0442\u0438\u0439"]);
-    const photoUrl = disc["\u0424\u043E\u0442\u043E"];
-    const price = parsePrice(disc["\u0426\u0435\u043D\u0430"]);
-    const amount = disc["\u041A\u043E\u043B\u0438\u0447\u0435\u0441\u0442\u0432\u043E"];
-    const title = `${brand ?? ""} ${model ?? ""}`.replace(/\s+/g, " ").trim();
-    const sizeTitle = `${diameter} / ${width}J PCD ${pn}x${pcd} ET ${et} \u0426\u041E ${dia}`;
-    return {
-      id: `shinasu_${code}`,
-      code,
-      brand,
-      model,
-      diameter,
-      width,
-      pn,
-      pcd,
-      et,
-      cb: dia,
-      diskType,
-      color,
-      amount,
-      title,
-      sizeTitle,
-      price,
-      sellingPrice: calculateSellingPrice(price, getDiscMargin(storeId)),
-      photoUrl,
-      supplier: "\u0428\u0438\u043D\u0430\u0421\u0443"
-    };
-  });
+  const skipped = {};
+  const items = [];
+  for (const disc of discsData) {
+    const missing = firstMissingRequiredField(disc, DISC_REQUIRED_FIELDS);
+    if (missing) {
+      skipped[missing] = (skipped[missing] || 0) + 1;
+      continue;
+    }
+    items.push(buildShinaSuDisc(disc, storeId));
+  }
+  warnSkippedRows("\u0434\u0438\u0441\u043A\u0438", skipped, DISC_REQUIRED_FIELDS);
+  return items;
 };
 
 // src/services/suppliers/Vershina/transformers.js
-var normalizeModel = (model) => {
-  const text = String(model ?? "").trim().split(/\s+/).filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(" ");
-  return normalizeModelText(text);
-};
 var parseDiameter2 = (diameter, commercial) => {
   const base = `R${diameter}`;
   return commercial === "\u0414\u0430" ? `${base}C` : base;
@@ -37897,7 +38483,13 @@ var transformTyres5 = (rawData, storeId) => {
   return tyresArray.map((tyre) => {
     const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
     const season = parseSeason4(tyre.season);
-    const model = resolveCanonicalTyreModel(normalizeModel(tyre.model), {
+    let modelText = normalizeModelText(tyre.model);
+    const { modelText: modelAfterRunflat, runflat } = applyRunflatToModelText(
+      modelText,
+      parseRunflat2(tyre.runflat)
+    );
+    modelText = modelAfterRunflat;
+    const model = resolveCanonicalTyreModel(modelText, {
       brand: normalizedBrand,
       season
     }).display;
@@ -37923,7 +38515,7 @@ var transformTyres5 = (rawData, storeId) => {
       websitePrice: tyre.price_mic,
       sellingPrice,
       photoUrl: tyre.photo,
-      runflat: parseRunflat2(tyre.runflat),
+      runflat,
       supplier: "\u0412\u0435\u0440\u0448\u0438\u043D\u0430"
     };
   });

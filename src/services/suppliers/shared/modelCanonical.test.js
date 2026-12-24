@@ -5,6 +5,8 @@ import { finalizeTyreIdentity } from './finalizeTyreIdentity';
 import {
   IKON_SUMMER_TYRE_MODELS,
   IKON_WINTER_TYRE_MODELS,
+  FORMULA_SUMMER_TYRE_MODELS,
+  FORMULA_WINTER_TYRE_MODELS,
   PIRELLI_SUMMER_TYRE_MODELS,
   PIRELLI_WINTER_TYRE_MODELS,
   YOKOHAMA_SUMMER_TYRE_MODELS,
@@ -19,6 +21,8 @@ const YOKOHAMA_SUMMER = { brand: 'Yokohama', season: 's' };
 const YOKOHAMA_WINTER = { brand: 'Yokohama', season: 'w' };
 const PIRELLI_SUMMER = { brand: 'Pirelli', season: 's' };
 const PIRELLI_WINTER = { brand: 'Pirelli', season: 'w' };
+const FORMULA_SUMMER = { brand: 'Formula', season: 's' };
+const FORMULA_WINTER = { brand: 'Formula', season: 'w' };
 
 describe('resolveCanonicalTyreModel — Ikon', () => {
   test.each([
@@ -235,6 +239,93 @@ describe('resolveCanonicalTyreModel — Yokohama зима', () => {
 
   test('зимний канон не срабатывает на лете', () => {
     expect(resolveCanonicalTyreModel('IG65', YOKOHAMA_SUMMER).known).toBe(false);
+  });
+});
+
+describe('resolveCanonicalTyreModel — Formula лето', () => {
+  test.each([
+    ['Energy', 'Energy'],
+    ['ENERGY', 'Energy'],
+    ['Formula Energy', 'Energy'],
+    ['Formula  Energy', 'Energy'],
+    ['Energy (2023-2024)', 'Energy (2023-2024)'],
+    ['ENERGY 2023-2024', 'Energy (2023-2024)'],
+    ['Rosso', 'Rosso'],
+    ['ROSSO', 'Rosso'],
+    ['Formula Rosso', 'Rosso'],
+    ['Formula  Rosso', 'Rosso'],
+  ])('%s → %s', (raw, display) => {
+    expect(resolveCanonicalTyreModel(raw, FORMULA_SUMMER)).toEqual({
+      key: expect.any(String),
+      display,
+      known: true,
+    });
+  });
+
+  test('летний канон Formula не срабатывает на зиме', () => {
+    expect(resolveCanonicalTyreModel('ROSSO', { brand: 'Formula', season: 'w' })).toEqual({
+      key: 'rosso',
+      display: 'ROSSO',
+      known: false,
+    });
+  });
+
+  test('ключи уникальны; алиас не дублирует display по lower', () => {
+    for (const catalog of [FORMULA_SUMMER_TYRE_MODELS]) {
+      const keys = catalog.map((e) => e.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const entry of catalog) {
+        const displayFold = entry.display.toLowerCase();
+        for (const alias of entry.aliases) {
+          expect(alias.toLowerCase()).not.toBe(displayFold);
+        }
+      }
+    }
+  });
+});
+
+describe('resolveCanonicalTyreModel — Formula зима', () => {
+  test.each([
+    ['Ice', 'Ice'],
+    ['ICE', 'Ice'],
+    ['Formula  Ice  шип.', 'Ice'],
+    ['Ice Fr', 'Ice FR'],
+    ['Ice FR', 'Ice FR'],
+    ['Ice Friction нешип', 'Ice FR'],
+    ['ICE FRICTION', 'Ice FR'],
+    ['Formula  Ice Friction нешип', 'Ice FR'],
+    ['Ice FR (2024-2025)', 'Ice FR (2024-2025)'],
+    ['ICE FRICTION (2024-2025 спец)', 'Ice FR (2024-2025)'],
+    ['For Winter (2022)', 'For Winter (2022)'],
+    ['FOR WINTER (2022)', 'For Winter (2022)'],
+    ['FOR WINTER', 'For Winter (2022)'],
+    ['Winter', 'For Winter (2022)'],
+    ['Formula  Winter', 'For Winter (2022)'],
+  ])('%s → %s', (raw, display) => {
+    expect(resolveCanonicalTyreModel(raw, FORMULA_WINTER)).toEqual({
+      key: expect.any(String),
+      display,
+      known: true,
+    });
+  });
+
+  test('летний канон Formula не срабатывает на зиме', () => {
+    expect(resolveCanonicalTyreModel('Energy', FORMULA_WINTER)).toEqual({
+      key: 'energy',
+      display: 'Energy',
+      known: false,
+    });
+  });
+
+  test('ключи уникальны; алиас не дублирует display по lower', () => {
+    const keys = FORMULA_WINTER_TYRE_MODELS.map((e) => e.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const entry of FORMULA_WINTER_TYRE_MODELS) {
+      const displayFold = entry.display.toLowerCase();
+      for (const alias of entry.aliases) {
+        expect(alias.toLowerCase()).not.toBe(displayFold);
+      }
+    }
   });
 });
 

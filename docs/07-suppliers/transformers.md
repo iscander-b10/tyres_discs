@@ -153,7 +153,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 В строку пишется:
 
 - `brand` — `display` из `resolveCanonicalBrand`;
-- `model` — `display` из `resolveCanonicalTyreModel(model, { brand: уже канонический, season })` для брендов со справочником (Ikon, Yokohama, Pirelli, …);
+- `model` — `display` из `resolveCanonicalTyreModel(model, { brand: уже канонический, season })` для брендов со справочником (Ikon, Yokohama, Pirelli, Formula, …);
 - `loadIndex` и `speedIndex` — уже лежащие поля, иначе один разбор хвоста сырого title через `resolveCatalogLoadIndex` / `resolveCatalogSpeedIndex`. Если черновик заканчивается словом «год», разбор смотрит на индекс перед этим словом;
 - `title` — `{brand} {model} {нагрузка}{скорость}` без пробела между индексами: `Ikon Character Eco 88H`. Пустой индекс в хвост не подставляется. Если черновик заканчивается словом «год», оно остаётся последним: `Yokohama V105T 105T год`. По этому слову в имени видно, что резина старая. Индекс читается с токена перед «год», буква скорости и нагрузка не теряются.
 
@@ -369,12 +369,19 @@ API: `src/services/suppliers/shared/modelCanonical.js`. Данные по пап
 `winter.js` (`README.md` в той же папке).
 
 Сейчас подключены **Ikon** (`IKON_SUMMER_TYRE_MODELS`, `IKON_WINTER_TYRE_MODELS`),
-**Yokohama** (`YOKOHAMA_SUMMER_TYRE_MODELS`, `YOKOHAMA_WINTER_TYRE_MODELS`)
-и **Pirelli** (`PIRELLI_SUMMER_TYRE_MODELS`; зимний справочник пока пустой).
+**Yokohama** (`YOKOHAMA_SUMMER_TYRE_MODELS`, `YOKOHAMA_WINTER_TYRE_MODELS`),
+**Pirelli** (`PIRELLI_SUMMER_TYRE_MODELS`, `PIRELLI_WINTER_TYRE_MODELS`) и
+**Formula** (`FORMULA_SUMMER_TYRE_MODELS`, `FORMULA_WINTER_TYRE_MODELS`).
 У записи `key`, `display` (в `item.model` и `title`) и `aliases` (сырые строки
 после transform, если не совпадают с `display` по lower-case). Сравнение: trim,
 один пробел, без регистра. Отдельные карточки, например `Autograph Eco C3` и
-`Autograph Eco C3 (2023-2024)`, не сливаются; у Yokohama отдельно
+`Autograph Eco C3 (2023-2024)`, не сливаются; у Formula летом отдельно
+`Energy` и `Energy (2023-2024)` (`ENERGY 2023-2024` → display с годом;
+`ROSSO` сходится к `Rosso` через регистр). Зимой у Formula отдельно
+`Ice` и `Ice FR` (`ICE FRICTION`, `Ice Friction нешип` → `Ice FR`;
+`ICE` сходится к `Ice` через регистр), `Ice FR (2024-2025)` и
+`For Winter (2022)` (`FOR WINTER`, `Winter` из прайсов → display с годом).
+У Yokohama отдельно
 `BluEarth E70N` и `dB E70N`, `iceGUARD IG50` и `iceGUARD IG50 PLUS`,
 `iceGUARD G075` / `IceGUARD G075 SUV` / `iceGUARD G075 (2016-2020)`.
 У Pirelli летом `Cinturato P1 Verde`, `P1cintVerde` и `CINTURATO P1 VERDE`
