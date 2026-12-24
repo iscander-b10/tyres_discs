@@ -190,8 +190,8 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 
 1. Проверить `rawData.tyre`.
 2. Нормализовать diameter: начальную `r` в `R`, конечную `c` в `C`.
-3. Trim модели через `normalizeModelText`; при `runflat === true` маркеры
-   RunFlat/RF в `model` снимаются до `resolveCanonicalTyreModel`.
+3. Trim модели через `normalizeModelText`; `applyRunflatToModelText` выставляет
+   `runflat` и снимает маркеры Run Flat / RF из `model` до канона (см. общий helper).
 4. Собрать черновик title из brand/model/load/speed и `sizeTitle`. Итоговое имя запишет `finalizeTyreIdentity`.
 5. Рассчитать brand margin и selling price.
 6. Выбрать остаток `amountDetailed[0]?.total ?? amountTotal`.
@@ -215,7 +215,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - из названия убирает размер, «шип.», «без шипа», «нешипуемая», «б/к», «кам.» и повтор бренда;
 - код из поля `Модель` не режется, даже если он похож на индекс (`V107`, `V105S`, `AE51H`, `H750A`, `TS 830P`). По сверке прайса такой хвост не является индексом: индекс — отдельный токен `Наименование`;
 - индекс — последний токен вида `91H`, `104Q`, `118/115Q` в `Наименование`. Метки после него (`RF`, `XL`, `Белая надпись`, `8PR`, `EC`) его не закрывают. Слово «год» индексом не считается и остаётся в конце имени. `Т` → `T`, `Н` → `H`. Отдельных полей `loadIndex` / `speedIndex` transform не пишет: их снимает `finalizeTyreIdentity` с хвоста title, глядя на токен перед «год». Если в строке нет такого токена, индекс пустой, вторая цифра или буква не дописывается;
-- в карточку берётся очищенное `Модель`. `Наименование` подставляет модель только когда поле пустое: более длинный хвост (страна, `б/к`, OE, размер) к коду не приклеивается. Маркеры runflat в тексте модели (`RUNFLAT`, `Run Flat`, токен `RF`) снимает `stripRunflatMarkersFromModelText` до канона; `RF10` / `RF11` остаются; флаг `runflat` считается по сырым полям;
+- в карточку берётся очищенное `Модель`. `Наименование` подставляет модель только когда поле пустое: более длинный хвост (страна, `б/к`, OE, размер) к коду не приклеивается. После сборки кандидата модели `applyRunflatToModelText` (флаг из сырых полей + маркеры в строке модели); `RF10` / `RF11` не режутся;
 - бренд шин и дисков берёт из общего канона;
 - слово «год» из `Наименование` остаётся в имени каталога после бренда, модели и индекса (`Hankook H750A 108V год`). Размер в это имя не входит;
 - декодирует базовые HTML entities у дисков;
@@ -237,8 +237,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - бренд шин и дисков проходит через общий канон;
 - `rest_krd` понимает number, numeric string и «более N»;
 - diameter шин очищает от `Z`, а ведущий дефис заменяет на `R`;
-- runflat определяется по вхождению `ДА`; при `runflat === true` маркеры
-  RunFlat/RF в `model` снимаются до канона;
+- runflat в колонке — по `ДА`; итог и срез `model` через `applyRunflatToModelText`;
 - для дисков собирает цвет из `color` и `rim_base_color`;
 - selling price дисков — `calculateSellingPrice(price_krd, discMargin)` профиля магазина (Иванор: 20).
 
@@ -260,10 +259,10 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 десятичная запятая DIA/PCD заменяется точкой, а тип диска берётся из значения
 или inferred по stamped-brand set.
 
-- `runflat`: `Run Flat` / `RunFlat` в колонках `Модель` или `Номенклатура`
-  (не в `Описание`; `FR` — фрикционная, не runflat); иначе `false`. Если
-  `runflat === true`, из колонки `Модель` те же маркеры снимаются до
-  `resolveCanonicalTyreModel` (`stripRunflatMarkersFromModelText`).
+- `runflat`: `Run Flat` / `RunFlat` в `Модель` или `Номенклатура` (не в
+  `Описание`; `FR` — фрикционная, не runflat); иначе из колонки `false`.
+  `applyRunflatToModelText` на колонке `Модель`: маркер в модели поднимает
+  `runflat` в `true`, затем срез до канона.
 
 Строка с другой группой или без `Код` по-прежнему не наша: в категорию не
 попадает и пропуском не считается.
@@ -299,8 +298,7 @@ timeout и битый xlsx по-прежнему отказ поставщика
 - модель шин — как в прайсе после `normalizeModelText` (trim и пробелы), регистр не меняется; как у дисков Вершины;
 - `commercial === 'Да'` добавляет `C` к diameter;
 - остатки двух складов складываются;
-- runflat определяется по `ДА`; при `runflat === true` маркеры в `model`
-  снимаются до канона;
+- runflat в колонке — по `ДА`; итог и срез `model` через `applyRunflatToModelText`;
 - в черновик title индекс из `load_speed_index` без суффикса `XL`, либо из
   `load_index` + буква `speed_index` (у Вершины в speed_index часто `Y XL`);
 - тип диска приводится к `Литой` / `Штампованный`; бренд — через общий канон.
@@ -310,6 +308,23 @@ parser даст строки, возможно склеивание (`"2" + "3" 
 валидация примет как число 23. Это существенный риск изменения parser options.
 
 ## Общие helpers
+
+### Run Flat в модели
+
+Модуль: `src/services/suppliers/shared/runflatFromSupplierText.js`.
+
+`applyRunflatToModelText(modelText, runflatFromField)` — единый шаг перед
+`resolveCanonicalTyreModel` у шин всех поставщиков:
+
+- срез `Run Flat` / `RUNFLAT` / `RUN FLAT✩` и токена `RF` (как у Семисотнова)
+  только если итоговый `runflat === true`;
+- итоговый `runflat`: колонка/строка поставщика **или** маркер в `modelText`
+  (`Run Flat` в названии при `Нет` в колонке → `runflat: true`, затем срез);
+- `FR` (фрикционная) и коды `RF10` / `RF11` не считаются runflat.
+
+У ШинаСу и Семисотнова флаг из сырых полей по-прежнему считают
+`runflatFromShinaSuTyreRow` / `runflatFromSemisotnovTyreRow` (в т.ч. по
+номенклатуре), затем передают в `applyRunflatToModelText`.
 
 ### Канон бренда
 

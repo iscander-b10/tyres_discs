@@ -633,6 +633,11 @@ describe('resolveCanonicalTyreModel — Pirelli зима', () => {
       'Scorpion Zero All Season Noise cancelling system',
       'scorpion zero all season noise cancelling system',
     ],
+    ['W-CHRO', 'Pirelli Winter Chrono', 'pirelli winter chrono'],
+    ['CINTURATO WINTER', 'Winter Cinturato', 'winter cinturato'],
+    ['SCORPION WINTER ✩ 2024', 'Scorpion Winter (2024г)', 'scorpion winter (2024г)'],
+    ['SCORPION WINTER (N0)', 'Scorpion Winter', 'scorpion winter'],
+    ['WINTER SOTTOZERO III ✩', 'Winter Sottozero III', 'winter sottozero iii'],
   ])('%s → %s', (raw, display, key) => {
     expect(resolveCanonicalTyreModel(raw, PIRELLI_WINTER)).toEqual({
       key,

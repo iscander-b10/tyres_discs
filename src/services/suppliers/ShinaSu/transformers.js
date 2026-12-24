@@ -3,8 +3,8 @@ import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { normalizeModelText } from '../shared/deriveModel';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 import {
+  applyRunflatToModelText,
   runflatFromShinaSuTyreRow,
-  stripRunflatMarkersFromModelText,
 } from '../shared/runflatFromSupplierText';
 
 const TYRE_REQUIRED_FIELDS = [
@@ -67,11 +67,11 @@ const buildShinaSuTyre = (tyre, storeId) => {
   const code = String(tyre['Код']).trim();
   const normalizedBrand = resolveCanonicalBrand(tyre['Бренд']).display;
   const season = parseSeason(tyre['Сезонность']);
-  const runflat = runflatFromShinaSuTyreRow(tyre);
+  const runflatFromRow = runflatFromShinaSuTyreRow(tyre);
   let modelText = normalizeModelText(tyre['Модель']);
-  if (runflat === true) {
-    modelText = stripRunflatMarkersFromModelText(modelText);
-  }
+  const runflatResolved = applyRunflatToModelText(modelText, runflatFromRow);
+  modelText = runflatResolved.modelText;
+  const runflat = runflatResolved.runflat;
   const model = resolveCanonicalTyreModel(modelText, {
     brand: normalizedBrand,
     season,

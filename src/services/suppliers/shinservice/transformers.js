@@ -2,7 +2,7 @@ import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTrans
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { normalizeModelText } from '../shared/deriveModel';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
-import { stripRunflatMarkersFromModelText } from '../shared/runflatFromSupplierText';
+import { applyRunflatToModelText } from '../shared/runflatFromSupplierText';
 
 export const transformTyres = (rawData, storeId) => {
   if (!rawData.tyre || !Array.isArray(rawData.tyre)) {
@@ -17,11 +17,12 @@ export const transformTyres = (rawData, storeId) => {
     }
 
     const brand = resolveCanonicalBrand(tyre.brand).display;
-    const runflat = tyre.runflat === true;
     let modelText = normalizeModelText(tyre.model);
-    if (runflat) {
-      modelText = stripRunflatMarkersFromModelText(modelText);
-    }
+    const { modelText: modelAfterRunflat, runflat } = applyRunflatToModelText(
+      modelText,
+      tyre.runflat === true
+    );
+    modelText = modelAfterRunflat;
     const model = resolveCanonicalTyreModel(modelText, {
       brand,
       season: tyre.season,
@@ -49,7 +50,7 @@ export const transformTyres = (rawData, storeId) => {
       websitePrice: tyre.priceRetail,
       sellingPrice,
       photoUrl: tyre.photoUrl,
-      runflat: tyre.runflat,
+      runflat,
       supplier: 'Шинсервис',
     };
   });

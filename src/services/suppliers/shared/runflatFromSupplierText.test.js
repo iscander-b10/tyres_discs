@@ -1,13 +1,17 @@
 import {
+  applyRunflatToModelText,
   runflatFromSemisotnovTyreRow,
   runflatFromShinaSuTyreRow,
   stripRunflatMarkersFromModelText,
 } from './runflatFromSupplierText';
 
 describe('stripRunflatMarkersFromModelText', () => {
-  test('Run Flat, RUNFLAT, RF', () => {
+  test('Run Flat, RUNFLAT, RF, RUN FLAT✩', () => {
     expect(stripRunflatMarkersFromModelText('P Zero Run Flat')).toBe('P Zero');
     expect(stripRunflatMarkersFromModelText('P Zero RUNFLAT')).toBe('P Zero');
+    expect(stripRunflatMarkersFromModelText('WINTER SOTTOZERO III RUN FLAT✩')).toBe(
+      'WINTER SOTTOZERO III'
+    );
     expect(stripRunflatMarkersFromModelText('Yokohama V105S RF')).toBe('Yokohama V105S');
     expect(stripRunflatMarkersFromModelText('V105S  RF ?')).toBe('V105S ?');
   });
@@ -23,6 +27,29 @@ describe('stripRunflatMarkersFromModelText', () => {
       .toBe('P Zero RF');
     expect(stripRunflatMarkersFromModelText('P Zero RF', { stripOnlyIfRunflatKnown: true, runflatKnown: true }))
       .toBe('P Zero');
+  });
+});
+
+describe('applyRunflatToModelText', () => {
+  test('колонка false, в model есть Run Flat — runflat true и срез', () => {
+    expect(applyRunflatToModelText('Scorpion Winter 2 Run Flat', false)).toEqual({
+      modelText: 'Scorpion Winter 2',
+      runflat: true,
+    });
+  });
+
+  test('колонка false, без маркера — не срезаем', () => {
+    expect(applyRunflatToModelText('Winter Ice Zero FR', false)).toEqual({
+      modelText: 'Winter Ice Zero FR',
+      runflat: false,
+    });
+  });
+
+  test('колонка true без маркера в model — runflat true', () => {
+    expect(applyRunflatToModelText('Scorpion Winter', true)).toEqual({
+      modelText: 'Scorpion Winter',
+      runflat: true,
+    });
   });
 });
 

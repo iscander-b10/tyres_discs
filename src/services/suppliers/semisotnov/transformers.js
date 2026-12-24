@@ -2,8 +2,8 @@ import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTrans
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
 import {
+  applyRunflatToModelText,
   runflatFromSemisotnovTyreRow,
-  stripRunflatMarkersFromModelText,
 } from '../shared/runflatFromSupplierText';
 import { normalizeModelText } from '../shared/deriveModel';
 
@@ -93,7 +93,6 @@ const cleanTyreModelCandidate = (text, brand) => {
     )
     .trim();
   rest = rest.replace(/(?:^|\s)кам\.$/iu, '').trim();
-  rest = stripRunflatMarkersFromModelText(rest);
   return normalizeModelText(rest);
 };
 
@@ -167,10 +166,15 @@ export const transformTyres = (rawData, storeId) => {
     const { indices, rest: nameForModel } = extractIndicesFromName(tyre.Наименование);
 
     const season = parseSeason(tyre.Лето);
-    const model = resolveCanonicalTyreModel(
+    const runflatFromRow = runflatFromSemisotnovTyreRow(tyre);
+    const { modelText: modelForCanon, runflat } = applyRunflatToModelText(
       pickTyreModel(tyre.Модель, nameForModel, normalizedBrand),
-      { brand: normalizedBrand, season }
-    ).display;
+      runflatFromRow
+    );
+    const model = resolveCanonicalTyreModel(modelForCanon, {
+      brand: normalizedBrand,
+      season,
+    }).display;
     const title = buildTyreTitle(normalizedBrand, model, indices, keepYear);
 
     const margin = getMargin(normalizedBrand, storeId);
@@ -191,7 +195,7 @@ export const transformTyres = (rawData, storeId) => {
       price: tyre.Цена,
       sellingPrice,
       photoUrl: tyre.Фото,
-      runflat: runflatFromSemisotnovTyreRow(tyre),
+      runflat,
       supplier: 'Семисотнов',
     };
   });

@@ -64,6 +64,41 @@ describe('transformTyres (Вершина)', () => {
     expect(finalized.speedIndex).toBe('Y');
   });
 
+  test('RUN FLAT в model: срез и runflat true даже при колонке Нет', () => {
+    const [runFlat, gluedStar] = transformTyres(
+      {
+        data: {
+          tyres: [
+            {
+              ...baseTyre,
+              cae: 'RF1',
+              brand: 'Pirelli',
+              season: 'Зимние',
+              model: 'SCORPION WINTER RUN FLAT',
+              runflat: 'Нет',
+              load_speed_index: '111V',
+            },
+            {
+              ...baseTyre,
+              cae: 'RF2',
+              brand: 'Pirelli',
+              season: 'Зимние',
+              model: 'WINTER SOTTOZERO III RUN FLAT✩',
+              runflat: 'Нет',
+              load_speed_index: '97V',
+            },
+          ],
+        },
+      },
+      'ElistaIvanor'
+    );
+
+    expect(runFlat.model).toBe('Scorpion Winter');
+    expect(runFlat.runflat).toBe(true);
+    expect(gluedStar.model).toBe('Winter Sottozero III');
+    expect(gluedStar.runflat).toBe(true);
+  });
+
   test('модель Yokohama: код из прайса проходит через канон лета', () => {
     const [v105s, ae51] = transformTyres(
       {
