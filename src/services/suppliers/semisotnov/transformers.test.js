@@ -30,7 +30,7 @@ const transformOne = (overrides) => {
 };
 
 describe('transformTyres (Семисотнов)', () => {
-  test('V107 остаётся кодом модели, индекс берётся из Наименование', () => {
+  test('V107 → канон Yokohama, индекс берётся из Наименование', () => {
     const { card } = transformOne({
       Модель: 'V107',
       Наименование: '275/45R20  Yokohama  V107  110Y',
@@ -39,10 +39,10 @@ describe('transformTyres (Семисотнов)', () => {
 
     expect(card).toMatchObject({
       brand: 'Yokohama',
-      model: 'V107',
+      model: 'Advan Sport V107',
       loadIndex: '110',
       speedIndex: 'Y',
-      title: 'Yokohama V107 110Y',
+      title: 'Yokohama Advan Sport V107 110Y',
       width: 275,
       profile: 45,
       diameter: 'R20',
@@ -56,12 +56,12 @@ describe('transformTyres (Семисотнов)', () => {
       Типоразмер: '205/50R17',
     });
 
-    expect(card.model).toBe('V105S');
+    expect(card.model).toBe('Advan Sport V105S');
     expect(card.model).not.toBe('V');
     expect(card).toMatchObject({
       loadIndex: '93',
       speedIndex: 'Y',
-      title: 'Yokohama V105S 93Y',
+      title: 'Yokohama Advan Sport V105S 93Y',
     });
   });
 
@@ -72,11 +72,11 @@ describe('transformTyres (Семисотнов)', () => {
       Типоразмер: '225/45R18',
     });
 
-    expect(card.model).toBe('AE51H');
+    expect(card.model).toBe('BluEarth AE51H');
     expect(card).toMatchObject({
       loadIndex: '91',
       speedIndex: 'V',
-      title: 'Yokohama AE51H 91V',
+      title: 'Yokohama BluEarth AE51H 91V',
     });
   });
 
@@ -92,13 +92,13 @@ describe('transformTyres (Семисотнов)', () => {
       Типоразмер: '215/65R16',
     }).card;
 
-    expect(es.model).toBe('ES32A');
+    expect(es.model).toBe('BluEarth ES32A');
     expect(es).toMatchObject({ loadIndex: '94', speedIndex: 'V' });
-    expect(g015.model).toBe('G015 Geolandar A/T');
+    expect(g015.model).toBe('Geolandar A/T G015');
     expect(g015).toMatchObject({
       loadIndex: '98',
       speedIndex: 'H',
-      title: 'Yokohama G015 Geolandar A/T 98H',
+      title: 'Yokohama Geolandar A/T G015 98H',
     });
   });
 
@@ -120,6 +120,19 @@ describe('transformTyres (Семисотнов)', () => {
     });
   });
 
+  test('RUNFLAT в поле Модель снимается, runflat true', () => {
+    const { item, card } = transformOne({
+      Бренд: 'Maxxis',
+      Модель: 'Maxxis SP-02 ArcticTrekker RUNFLAT нешипуемая',
+      Наименование: '225/45R18  Maxxis  SP-02  91Q RF нешипуемая',
+      Типоразмер: '225/45R18',
+    });
+
+    expect(item.runflat).toBe(true);
+    expect(card.model).not.toMatch(/RUNFLAT/i);
+    expect(card.model).toMatch(/SP-02 ArcticTrekker/);
+  });
+
   test('RF и Белая надпись после индекса не прячут нагрузку и не входят в модель', () => {
     const yokohama = transformOne({
       Модель: 'V105S  RF',
@@ -135,10 +148,10 @@ describe('transformTyres (Семисотнов)', () => {
 
     expect(yokohama.item.runflat).toBe(true);
     expect(yokohama.card).toMatchObject({
-      model: 'V105S',
+      model: 'Advan Sport V105S',
       loadIndex: '93',
       speedIndex: 'Y',
-      title: 'Yokohama V105S 93Y',
+      title: 'Yokohama Advan Sport V105S 93Y',
     });
     expect(maxxis).toMatchObject({
       brand: 'Maxxis',

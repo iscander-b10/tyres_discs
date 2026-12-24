@@ -150,6 +150,21 @@ describe('transformTyres / transformDiscs (ШинаСу)', () => {
     expect(console.warn.mock.calls[0][0]).not.toContain('secret.example');
   });
 
+  test('Run Flat в Модели снимается из model, runflat остаётся true', () => {
+    const [item] = transformTyres([
+      tyreRow({
+        Код: 'rf',
+        Бренд: 'Pirelli',
+        Модель: 'P Zero Run Flat',
+        Номенклатура: '245-40-20 Pirelli PZero',
+      }),
+    ]);
+
+    expect(item.runflat).toBe(true);
+    expect(item.model).toBe('P Zero');
+    expect(item.title).toBe('Pirelli P Zero 91H');
+  });
+
   test('не-массив бросает ошибку', () => {
     expect(() => transformTyres(null)).toThrow('Неверная структура данных от ШинаСу');
     expect(() => transformTyres({})).toThrow('Неверная структура данных от ШинаСу');

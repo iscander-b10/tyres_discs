@@ -145,10 +145,10 @@ Re-export schema, filters, validation + **default** `catalogIdbSession`.
 | --- | --- | --- |
 | `*/transformers.js` | `transformTyres/Discs` | Raw → unified model. Cloud `transforms.js` их реэкспортирует |
 | `shared/brandCanonical.js` | `resolveCanonicalBrand`, `collectUnknownBrands`, `BRAND_CANON` | Канон бренда для `item.brand` и `getMargin` |
-| `shared/modelCanonical.js` | `resolveCanonicalTyreModel`, `collectUnknownTyreModels`, реэкспорт справочников | Канон `item.model` шин (Ikon, Yokohama, …) |
-| `shared/tyreModelCatalog/` | `ikon/summer|winter.js`, `yokohama/summer|winter.js`, `aliasIndex.js` | Данные канона модели по бренду и сезону |
+| `shared/modelCanonical.js` | `resolveCanonicalTyreModel`, `collectUnknownTyreModels`, реэкспорт справочников | Канон `item.model` шин (Ikon, Yokohama, Pirelli, …) |
+| `shared/tyreModelCatalog/` | `ikon/summer|winter.js`, `yokohama/summer|winter.js`, `pirelli/summer|winter.js`, `aliasIndex.js` | Данные канона модели по бренду и сезону |
 | `shared/finalizeTyreIdentity.js` | `finalizeTyreIdentity` | Единственная запись `brand`, `model`, `title`, `loadIndex`, `speedIndex` шины. Вызов: `loadSupplierData` и `normalizeTire` |
-| `shared/runflatFromSupplierText.js` | `runflatFromShinaSuTyreRow`, `runflatFromSemisotnovTyreRow` | `runflat` в объекте шины из текстов прайса (ШинаСу, Семисотнов) |
+| `shared/runflatFromSupplierText.js` | `runflatFromShinaSuTyreRow`, `runflatFromSemisotnovTyreRow`, `stripRunflatMarkersFromModelText` | `runflat` из текстов прайса; снятие RF/RunFlat из строки модели до канона |
 | `shared/deriveModel.js` | `deriveModelFromTitle`, … | Title parsing |
 
 **Cloud reuse:** `yandex/catalog-sync/src/suppliers/transforms.js` re-export тех же transformers.

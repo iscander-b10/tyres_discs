@@ -5,8 +5,29 @@
 
 const RUN_FLAT_TEXT = /run\s*flat|runflat/i;
 
-/** RF после индекса в наименовании Семисотнов (не путать с FR). */
+/** RF после индекса в наименовании Семисотнов (не путать с FR, не резать RF10/RF11). */
 const SEMISOTNOV_RF_TOKEN = /(?:^|\s)RF(?:\s|$|[?.])/i;
+
+const RUN_FLAT_PHRASE_STRIP = /\b(?:run\s*flat|runflat)\b/giu;
+
+/**
+ * Убирает runflat-маркеры из строки модели перед resolveCanonicalTyreModel.
+ * @param {string} text
+ * @param {{ stripOnlyIfRunflatKnown?: boolean, runflatKnown?: boolean }} [options]
+ */
+export function stripRunflatMarkersFromModelText(text, options = {}) {
+  const stripOnlyIfRunflatKnown = options.stripOnlyIfRunflatKnown === true;
+  const runflatKnown = options.runflatKnown === true;
+  let result = String(text ?? '');
+
+  if (stripOnlyIfRunflatKnown && !runflatKnown) {
+    return result.replace(/\s+/g, ' ').trim();
+  }
+
+  result = result.replace(RUN_FLAT_PHRASE_STRIP, ' ');
+  result = result.replace(new RegExp(SEMISOTNOV_RF_TOKEN.source, 'gi'), ' ');
+  return result.replace(/\s+/g, ' ').trim();
+}
 
 export function runflatFromShinaSuTyreRow(row) {
   const model = String(row?.['Модель'] ?? '');

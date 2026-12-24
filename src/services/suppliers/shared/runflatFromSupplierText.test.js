@@ -1,7 +1,30 @@
 import {
   runflatFromSemisotnovTyreRow,
   runflatFromShinaSuTyreRow,
+  stripRunflatMarkersFromModelText,
 } from './runflatFromSupplierText';
+
+describe('stripRunflatMarkersFromModelText', () => {
+  test('Run Flat, RUNFLAT, RF', () => {
+    expect(stripRunflatMarkersFromModelText('P Zero Run Flat')).toBe('P Zero');
+    expect(stripRunflatMarkersFromModelText('P Zero RUNFLAT')).toBe('P Zero');
+    expect(stripRunflatMarkersFromModelText('Yokohama V105S RF')).toBe('Yokohama V105S');
+    expect(stripRunflatMarkersFromModelText('V105S  RF ?')).toBe('V105S ?');
+  });
+
+  test('RF10 / RF11 и FR не трогаем', () => {
+    expect(stripRunflatMarkersFromModelText('Model RF10')).toBe('Model RF10');
+    expect(stripRunflatMarkersFromModelText('Winter Ice Zero FR')).toBe('Winter Ice Zero FR');
+  });
+
+  test('пустая строка и stripOnlyIfRunflatKnown', () => {
+    expect(stripRunflatMarkersFromModelText('')).toBe('');
+    expect(stripRunflatMarkersFromModelText('P Zero RF', { stripOnlyIfRunflatKnown: true, runflatKnown: false }))
+      .toBe('P Zero RF');
+    expect(stripRunflatMarkersFromModelText('P Zero RF', { stripOnlyIfRunflatKnown: true, runflatKnown: true }))
+      .toBe('P Zero');
+  });
+});
 
 describe('runflatFromShinaSuTyreRow', () => {
   test('Run Flat в модели или номенклатуре', () => {

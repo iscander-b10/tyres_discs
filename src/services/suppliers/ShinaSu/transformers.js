@@ -2,7 +2,10 @@ import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTrans
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { normalizeModelText } from '../shared/deriveModel';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
-import { runflatFromShinaSuTyreRow } from '../shared/runflatFromSupplierText';
+import {
+  runflatFromShinaSuTyreRow,
+  stripRunflatMarkersFromModelText,
+} from '../shared/runflatFromSupplierText';
 
 const TYRE_REQUIRED_FIELDS = [
   'Сезонность',
@@ -64,7 +67,12 @@ const buildShinaSuTyre = (tyre, storeId) => {
   const code = String(tyre['Код']).trim();
   const normalizedBrand = resolveCanonicalBrand(tyre['Бренд']).display;
   const season = parseSeason(tyre['Сезонность']);
-  const model = resolveCanonicalTyreModel(normalizeModelText(tyre['Модель']), {
+  const runflat = runflatFromShinaSuTyreRow(tyre);
+  let modelText = normalizeModelText(tyre['Модель']);
+  if (runflat === true) {
+    modelText = stripRunflatMarkersFromModelText(modelText);
+  }
+  const model = resolveCanonicalTyreModel(modelText, {
     brand: normalizedBrand,
     season,
   }).display;
@@ -105,7 +113,7 @@ const buildShinaSuTyre = (tyre, storeId) => {
     amount,
     photoUrl,
     spikes,
-    runflat: runflatFromShinaSuTyreRow(tyre),
+    runflat,
     supplier: 'ШинаСу',
   };
 };

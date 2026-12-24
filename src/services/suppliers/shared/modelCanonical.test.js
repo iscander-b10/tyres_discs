@@ -1,8 +1,12 @@
 import { transformTyres as transformShinasuTyres } from '../ShinaSu/transformers';
 import { transformTyres as transformVershinaTyres } from '../Vershina/transformers';
+import { transformTyres as transformSemisotnovTyres } from '../semisotnov/transformers';
+import { finalizeTyreIdentity } from './finalizeTyreIdentity';
 import {
   IKON_SUMMER_TYRE_MODELS,
   IKON_WINTER_TYRE_MODELS,
+  PIRELLI_SUMMER_TYRE_MODELS,
+  PIRELLI_WINTER_TYRE_MODELS,
   YOKOHAMA_SUMMER_TYRE_MODELS,
   YOKOHAMA_WINTER_TYRE_MODELS,
   collectUnknownTyreModels,
@@ -13,6 +17,8 @@ const IKON_SUMMER = { brand: 'Ikon', season: 's' };
 const IKON_WINTER = { brand: 'Ikon', season: 'w' };
 const YOKOHAMA_SUMMER = { brand: 'Yokohama', season: 's' };
 const YOKOHAMA_WINTER = { brand: 'Yokohama', season: 'w' };
+const PIRELLI_SUMMER = { brand: 'Pirelli', season: 's' };
+const PIRELLI_WINTER = { brand: 'Pirelli', season: 'w' };
 
 describe('resolveCanonicalTyreModel — Ikon', () => {
   test.each([
@@ -232,6 +238,424 @@ describe('resolveCanonicalTyreModel — Yokohama зима', () => {
   });
 });
 
+describe('resolveCanonicalTyreModel — Pirelli лето', () => {
+  test.each([
+    ['Cinturato P1', 'Cinturato P1', 'cinturato p1'],
+    ['CINTURATO P1', 'Cinturato P1', 'cinturato p1'],
+    ['CINTURATO P1 (KS)', 'Cinturato P1', 'cinturato p1'],
+    ['Cinturato P1 Verde', 'Cinturato P1', 'cinturato p1'],
+    ['P1cintVerde', 'Cinturato P1', 'cinturato p1'],
+    ['CINTURATO P1 VERDE', 'Cinturato P1', 'cinturato p1'],
+    ['Cinturato P7', 'Cinturato P7', 'cinturato p7'],
+    ['CINTURATO P7', 'Cinturato P7', 'cinturato p7'],
+    ['P7cint', 'Cinturato P7', 'cinturato p7'],
+    ['Cinturato P7 NEW', 'Cinturato P7 New (P7C2)', 'cinturato p7 new (p7c2)'],
+    ['P7C2cint', 'Cinturato P7 New (P7C2)', 'cinturato p7 new (p7c2)'],
+    ['Cinturato P7 (P7C2)', 'Cinturato P7 New (P7C2)', 'cinturato p7 new (p7c2)'],
+    [
+      'Cinturato P7 NEW (P7C2)',
+      'Cinturato P7 New (P7C2)',
+      'cinturato p7 new (p7c2)',
+    ],
+    [
+      'CINTURATO-P7 (P7C2)',
+      'Cinturato P7 New (P7C2)',
+      'cinturato p7 new (p7c2)',
+    ],
+    [
+      'Cinturato P7 ELT',
+      'Cinturato P7 ELT',
+      'cinturato p7 elt',
+    ],
+    [
+      'CINTURATO P7 elt',
+      'Cinturato P7 ELT',
+      'cinturato p7 elt',
+    ],
+    ['Powergy', 'Powergy', 'powergy'],
+    ['POWERGY', 'Powergy', 'powergy'],
+    ['P Zero', 'P Zero', 'p zero'],
+    ['P ZERO', 'P Zero', 'p zero'],
+    ['P ZERO (MO)', 'P Zero', 'p zero'],
+    ['P ZERO (MOE)', 'P Zero', 'p zero'],
+    ['P ZERO (N0)', 'P Zero', 'p zero'],
+    ['P ZERO (N1)', 'P Zero', 'p zero'],
+    ['P ZERO (RO1)', 'P Zero', 'p zero'],
+    ['P ZERO ✩', 'P Zero', 'p zero'],
+    ['P Zero (PZ4)', 'P Zero (PZ4)', 'p zero (pz4)'],
+    ['PZ4', 'P Zero (PZ4)', 'p zero (pz4)'],
+    ['P-ZERO (PZ4)', 'P Zero (PZ4)', 'p zero (pz4)'],
+    ['P-ZERO (PZ4)(KS)', 'P Zero (PZ4)', 'p zero (pz4)'],
+    ['P-ZERO (PZ4) elt', 'P Zero (PZ4)', 'p zero (pz4)'],
+    [
+      'P Zero (PZ4) Luxury Saloon',
+      'P Zero (PZ4) Luxury Saloon',
+      'p zero (pz4) luxury saloon',
+    ],
+    [
+      'P ZERO PZ4 LUXURY SALOON',
+      'P Zero (PZ4) Luxury Saloon',
+      'p zero (pz4) luxury saloon',
+    ],
+    [
+      'P Zero Luxury Saloon',
+      'P Zero (PZ4) Luxury Saloon',
+      'p zero (pz4) luxury saloon',
+    ],
+    [
+      'P Zero L.S. (Luxury Saloon)',
+      'P Zero (PZ4) Luxury Saloon',
+      'p zero (pz4) luxury saloon',
+    ],
+    [
+      'P Zero (PZ4) Sports Car',
+      'P Zero (PZ4) Sports Car',
+      'p zero (pz4) sports car',
+    ],
+    [
+      'P ZERO PZ4 SPORTS CAR',
+      'P Zero (PZ4) Sports Car',
+      'p zero (pz4) sports car',
+    ],
+    ['P Zero Sports Car', 'P Zero (PZ4) Sports Car', 'p zero (pz4) sports car'],
+    [
+      'P Zero (PZ4) Noise cancelling system',
+      'P Zero (PZ4) Noise cancelling system',
+      'p zero (pz4) noise cancelling system',
+    ],
+    [
+      'PZ4 Noise cancelling system',
+      'P Zero (PZ4) Noise cancelling system',
+      'p zero (pz4) noise cancelling system',
+    ],
+    [
+      'P ZERO ncs',
+      'P Zero (PZ4) Noise cancelling system',
+      'p zero (pz4) noise cancelling system',
+    ],
+    [
+      'P-ZERO (PZ4) ncs',
+      'P Zero (PZ4) Noise cancelling system',
+      'p zero (pz4) noise cancelling system',
+    ],
+    [
+      'P-ZERO (PZ4) ncs (KS)',
+      'P Zero (PZ4) Noise cancelling system',
+      'p zero (pz4) noise cancelling system',
+    ],
+    [
+      'P Zero (PZ4) (2019)',
+      'P Zero (PZ4) (2019)',
+      'p zero (pz4) (2019)',
+    ],
+    [
+      'P-ZERO (PZ4) (2019)',
+      'P Zero (PZ4) (2019)',
+      'p zero (pz4) (2019)',
+    ],
+    ['Scorpion', 'Scorpion', 'scorpion'],
+    ['SCORPION', 'Scorpion', 'scorpion'],
+    ['Scorpion Verde', 'Scorpion Verde', 'scorpion verde'],
+    ['SCORPION VERDE', 'Scorpion Verde', 'scorpion verde'],
+    ['S-VERD', 'Scorpion Verde', 'scorpion verde'],
+    [
+      'SCORPION VERDE (MO)',
+      'Scorpion Verde',
+      'scorpion verde',
+    ],
+    [
+      'SCORPION VERDE (VOL)',
+      'Scorpion Verde',
+      'scorpion verde',
+    ],
+    [
+      'SCORPION VERDE s-i',
+      'Scorpion Verde',
+      'scorpion verde',
+    ],
+    [
+      'Scorpion All Terrain Plus',
+      'Scorpion All Terrain Plus',
+      'scorpion all terrain plus',
+    ],
+    [
+      'S-A/T +',
+      'Scorpion All Terrain Plus',
+      'scorpion all terrain plus',
+    ],
+    [
+      'SCORPION All Terrain +',
+      'Scorpion All Terrain Plus',
+      'scorpion all terrain plus',
+    ],
+    [
+      'SCORPION A/T+',
+      'Scorpion All Terrain Plus',
+      'scorpion all terrain plus',
+    ],
+    [
+      'SCORPION A/T+ (KS)',
+      'Scorpion All Terrain Plus',
+      'scorpion all terrain plus',
+    ],
+    ['Scorpion ATR', 'Scorpion ATR', 'scorpion atr'],
+    ['SCORPION ATR', 'Scorpion ATR', 'scorpion atr'],
+    ['S-ATR', 'Scorpion ATR', 'scorpion atr'],
+    ['Scorpion MS', 'Scorpion MS', 'scorpion ms'],
+    ['SCORPION MS', 'Scorpion MS', 'scorpion ms'],
+    [
+      'Scorpion Verde All Season',
+      'Scorpion Verde All Season',
+      'scorpion verde all season',
+    ],
+    [
+      'Scorpion Verde All-Season',
+      'Scorpion Verde All Season',
+      'scorpion verde all season',
+    ],
+    [
+      'SCORPION VERDE ALL SEASON',
+      'Scorpion Verde All Season',
+      'scorpion verde all season',
+    ],
+    ['S-VEas', 'Scorpion Verde All Season', 'scorpion verde all season'],
+    [
+      'SCORPION VERDE ALL SEASON (KS)',
+      'Scorpion Verde All Season',
+      'scorpion verde all season',
+    ],
+    [
+      'SCORPION VERDE ALL SEASON (LR)',
+      'Scorpion Verde All Season',
+      'scorpion verde all season',
+    ],
+    ['P Zero Rosso', 'P Zero Rosso', 'p zero rosso'],
+    ['P ZERO ROSSO', 'P Zero Rosso', 'p zero rosso'],
+    ['Carrier', 'Carrier', 'carrier'],
+    ['CARRIER', 'Carrier', 'carrier'],
+    [
+      'Cinturato All Season SF 2',
+      'Cinturato All Season SF 2',
+      'cinturato all season sf 2',
+    ],
+    [
+      'CINTURATO ALL SEASON SF 2',
+      'Cinturato All Season SF 2',
+      'cinturato all season sf 2',
+    ],
+    ['Scorpion Zero', 'Scorpion Zero', 'scorpion zero'],
+    ['S-ZERO', 'Scorpion Zero', 'scorpion zero'],
+    ['S-ZERO (MO1)', 'Scorpion Zero', 'scorpion zero'],
+    [
+      'Scorpion Zero Asimmetrico',
+      'Scorpion Zero Asimmetrico',
+      'scorpion zero asimmetrico',
+    ],
+    ['S-ZERO a', 'Scorpion Zero Asimmetrico', 'scorpion zero asimmetrico'],
+    [
+      'Scorpion Zero All Season',
+      'Scorpion Zero All Season',
+      'scorpion zero all season',
+    ],
+    [
+      'Scorpion Zero All-Season',
+      'Scorpion Zero All Season',
+      'scorpion zero all season',
+    ],
+    [
+      'Scorpion Zero All Season Noise cancelling system',
+      'Scorpion Zero All Season Noise cancelling system',
+      'scorpion zero all season noise cancelling system',
+    ],
+  ])('%s → %s', (raw, display, key) => {
+    expect(resolveCanonicalTyreModel(raw, PIRELLI_SUMMER)).toEqual({
+      key,
+      display,
+      known: true,
+    });
+  });
+
+  test('Cinturato P7, P7 New (P7C2) и P7 ELT не сливаются', () => {
+    expect(resolveCanonicalTyreModel('P7cint', PIRELLI_SUMMER).display).toBe(
+      'Cinturato P7'
+    );
+    expect(resolveCanonicalTyreModel('P7C2cint', PIRELLI_SUMMER).display).toBe(
+      'Cinturato P7 New (P7C2)'
+    );
+    expect(
+      resolveCanonicalTyreModel('CINTURATO P7 elt', PIRELLI_SUMMER).display
+    ).toBe('Cinturato P7 ELT');
+    expect(
+      resolveCanonicalTyreModel('CINTURATO ALL SEASON SF 2', PIRELLI_SUMMER).display
+    ).toBe('Cinturato All Season SF 2');
+    expect(resolveCanonicalTyreModel('Cinturato P7', PIRELLI_SUMMER).display).not.toBe(
+      'Cinturato All Season SF 2'
+    );
+  });
+
+  test('неизвестная модель Pirelli остаётся как есть', () => {
+    expect(resolveCanonicalTyreModel('Sottozero Ice', PIRELLI_SUMMER)).toEqual({
+      key: 'sottozero ice',
+      display: 'Sottozero Ice',
+      known: false,
+    });
+  });
+
+  test('P Zero и P Zero (PZ4) не сливаются', () => {
+    expect(resolveCanonicalTyreModel('P ZERO (MO)', PIRELLI_SUMMER).display).toBe(
+      'P Zero'
+    );
+    expect(resolveCanonicalTyreModel('PZ4', PIRELLI_SUMMER).display).toBe(
+      'P Zero (PZ4)'
+    );
+    expect(resolveCanonicalTyreModel('P Zero Rosso', PIRELLI_SUMMER).display).toBe(
+      'P Zero Rosso'
+    );
+    expect(resolveCanonicalTyreModel('P ZERO (MO)', PIRELLI_SUMMER).display).not.toBe(
+      'P Zero Rosso'
+    );
+    expect(resolveCanonicalTyreModel('P-ZERO (PZ4)', PIRELLI_SUMMER).display).toBe(
+      'P Zero (PZ4)'
+    );
+    expect(
+      resolveCanonicalTyreModel('P Zero Luxury Saloon', PIRELLI_SUMMER).display
+    ).toBe('P Zero (PZ4) Luxury Saloon');
+    expect(
+      resolveCanonicalTyreModel('P Zero Sports Car', PIRELLI_SUMMER).display
+    ).toBe('P Zero (PZ4) Sports Car');
+    expect(
+      resolveCanonicalTyreModel('P-ZERO (PZ4) ncs', PIRELLI_SUMMER).display
+    ).toBe('P Zero (PZ4) Noise cancelling system');
+    expect(
+      resolveCanonicalTyreModel('P-ZERO (PZ4) (2019)', PIRELLI_SUMMER).display
+    ).toBe('P Zero (PZ4) (2019)');
+    expect(
+      resolveCanonicalTyreModel('P-ZERO (PZ4) elt', PIRELLI_SUMMER).display
+    ).toBe('P Zero (PZ4)');
+    expect(resolveCanonicalTyreModel('SCORPION', PIRELLI_SUMMER).display).toBe('Scorpion');
+    expect(resolveCanonicalTyreModel('SCORPION', PIRELLI_SUMMER).display).not.toBe(
+      'Scorpion Verde'
+    );
+    expect(resolveCanonicalTyreModel('S-VERD', PIRELLI_SUMMER).display).toBe(
+      'Scorpion Verde'
+    );
+    expect(resolveCanonicalTyreModel('Scorpion', PIRELLI_SUMMER).display).not.toBe(
+      'Scorpion Verde'
+    );
+    expect(
+      resolveCanonicalTyreModel('Scorpion Verde All-Season', PIRELLI_SUMMER).display
+    ).toBe('Scorpion Verde All Season');
+    expect(resolveCanonicalTyreModel('S-VERD', PIRELLI_SUMMER).display).not.toBe(
+      'Scorpion Verde All Season'
+    );
+    expect(resolveCanonicalTyreModel('S-ZERO (MO1)', PIRELLI_SUMMER).display).toBe(
+      'Scorpion Zero'
+    );
+    expect(resolveCanonicalTyreModel('S-ZERO a', PIRELLI_SUMMER).display).toBe(
+      'Scorpion Zero Asimmetrico'
+    );
+    expect(resolveCanonicalTyreModel('S-ZERO (MO1)', PIRELLI_SUMMER).display).not.toBe(
+      'Scorpion Zero Asimmetrico'
+    );
+    expect(resolveCanonicalTyreModel('S-ZERO', PIRELLI_SUMMER).display).not.toBe(
+      'Scorpion Zero Asimmetrico'
+    );
+    expect(resolveCanonicalTyreModel('S-A/T +', PIRELLI_SUMMER).display).toBe(
+      'Scorpion All Terrain Plus'
+    );
+    expect(resolveCanonicalTyreModel('S-ATR', PIRELLI_SUMMER).display).toBe(
+      'Scorpion ATR'
+    );
+    expect(resolveCanonicalTyreModel('S-A/T +', PIRELLI_SUMMER).display).not.toBe(
+      'Scorpion ATR'
+    );
+    expect(resolveCanonicalTyreModel('SCORPION MS', PIRELLI_SUMMER).display).toBe(
+      'Scorpion MS'
+    );
+    expect(
+      resolveCanonicalTyreModel('Scorpion Zero All Season', PIRELLI_SUMMER).display
+    ).toBe('Scorpion Zero All Season');
+    expect(
+      resolveCanonicalTyreModel(
+        'Scorpion Zero All Season Noise cancelling system',
+        PIRELLI_SUMMER
+      ).display
+    ).toBe('Scorpion Zero All Season Noise cancelling system');
+    expect(
+      resolveCanonicalTyreModel('Scorpion Zero All Season', PIRELLI_SUMMER).display
+    ).not.toBe('Scorpion Zero All Season Noise cancelling system');
+  });
+
+  test('летний канон не срабатывает на зиме', () => {
+    expect(resolveCanonicalTyreModel('P1cintVerde', PIRELLI_WINTER)).toEqual({
+      key: 'p1cintverde',
+      display: 'P1cintVerde',
+      known: false,
+    });
+    expect(resolveCanonicalTyreModel('S-ZERO', PIRELLI_WINTER)).toEqual({
+      key: 's-zero',
+      display: 'S-ZERO',
+      known: false,
+    });
+  });
+
+  test('ключи уникальны; алиас не дублирует display по lower', () => {
+    for (const catalog of [
+      PIRELLI_SUMMER_TYRE_MODELS,
+      PIRELLI_WINTER_TYRE_MODELS,
+    ]) {
+      const keys = catalog.map((e) => e.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const entry of catalog) {
+        const displayFold = entry.display.toLowerCase();
+        for (const alias of entry.aliases) {
+          expect(alias.toLowerCase()).not.toBe(displayFold);
+        }
+      }
+    }
+  });
+});
+
+describe('resolveCanonicalTyreModel — Pirelli зима', () => {
+  test.each([
+    [
+      'Scorpion Zero All Season',
+      'Scorpion Zero All Season',
+      'scorpion zero all season',
+    ],
+    [
+      'Scorpion Zero All-Season',
+      'Scorpion Zero All Season',
+      'scorpion zero all season',
+    ],
+    [
+      'Scorpion Zero All Season Noise cancelling system',
+      'Scorpion Zero All Season Noise cancelling system',
+      'scorpion zero all season noise cancelling system',
+    ],
+  ])('%s → %s', (raw, display, key) => {
+    expect(resolveCanonicalTyreModel(raw, PIRELLI_WINTER)).toEqual({
+      key,
+      display,
+      known: true,
+    });
+  });
+
+  test('зимний Zero All Season не сливается с ncs', () => {
+    expect(
+      resolveCanonicalTyreModel('Scorpion Zero All Season', PIRELLI_WINTER).display
+    ).not.toBe('Scorpion Zero All Season Noise cancelling system');
+  });
+
+  test('зимний каталог не знает летние коды Scorpion Zero', () => {
+    expect(resolveCanonicalTyreModel('S-ZERO', PIRELLI_WINTER)).toEqual({
+      key: 's-zero',
+      display: 'S-ZERO',
+      known: false,
+    });
+  });
+});
+
 describe('collectUnknownTyreModels', () => {
   test('только unknown в scope', () => {
     const out = collectUnknownTyreModels(
@@ -307,5 +731,33 @@ describe('transformTyres + modelCanonical', () => {
     const [b] = transformVershinaTyres(plain);
     expect(a.model).toBe('Autograph Eco C3 (2023-2024)');
     expect(b.model).toBe('Autograph Eco C3');
+  });
+
+  test('Семисотнов: P1cintVerde → Cinturato P1', () => {
+    const [item] = transformSemisotnovTyres(
+      {
+        Выгрузка_Шины: {
+          Шина: [
+            {
+              Код: '1',
+              Бренд: 'Pirelli',
+              Модель: 'P1cintVerde',
+              Наименование: '175/65R14 Pirelli P1cintVerde 82T',
+              Типоразмер: '175/65R14',
+              Лето: 'Да',
+              Шипы: 'нет',
+              Остаток: 4,
+              Цена: 5000,
+              Фото: '',
+            },
+          ],
+        },
+      },
+      'ElistaIvanor'
+    );
+    const card = finalizeTyreIdentity(item);
+    expect(card.brand).toBe('Pirelli');
+    expect(card.model).toBe('Cinturato P1');
+    expect(card.title).toBe('Pirelli Cinturato P1 82T');
   });
 });

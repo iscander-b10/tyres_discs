@@ -2,6 +2,7 @@ import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTrans
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { joinBrandAndModel, normalizeModelText } from '../shared/deriveModel';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
+import { stripRunflatMarkersFromModelText } from '../shared/runflatFromSupplierText';
 
 const parseSeason = (season) => season === 'Зимняя' ? 'w' : 's';
 const parseSpikes = (spikes) => spikes === 'Да';
@@ -32,7 +33,12 @@ export const transformTyres = (rawData, storeId) => {
   return rawData.tires.map((tyre) => {
       const normalizedBrand = resolveCanonicalBrand(tyre.brand).display;
       const season = parseSeason(tyre.season);
-      const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+      const runflat = parseRunflat(tyre.runflat);
+      let modelText = normalizeModelText(tyre.model);
+      if (runflat) {
+        modelText = stripRunflatMarkersFromModelText(modelText);
+      }
+      const model = resolveCanonicalTyreModel(modelText, {
         brand: normalizedBrand,
         season,
       }).display;
@@ -68,7 +74,7 @@ const parseTyresDiameter = normalizeDiameter(tyre.diameter);
         websitePrice: tyre.price_krd_rozn,
         sellingPrice,
         photoUrl: tyre.img_big_my,
-        runflat: parseRunflat(tyre.runflat),
+        runflat,
         supplier: 'Форточки',
       };
     });

@@ -10,11 +10,15 @@ import { IKON_SUMMER_TYRE_MODELS } from './tyreModelCatalog/ikon/summer';
 import { IKON_WINTER_TYRE_MODELS } from './tyreModelCatalog/ikon/winter';
 import { YOKOHAMA_SUMMER_TYRE_MODELS } from './tyreModelCatalog/yokohama/summer';
 import { YOKOHAMA_WINTER_TYRE_MODELS } from './tyreModelCatalog/yokohama/winter';
+import { PIRELLI_SUMMER_TYRE_MODELS } from './tyreModelCatalog/pirelli/summer';
+import { PIRELLI_WINTER_TYRE_MODELS } from './tyreModelCatalog/pirelli/winter';
 
 export { IKON_SUMMER_TYRE_MODELS } from './tyreModelCatalog/ikon/summer';
 export { IKON_WINTER_TYRE_MODELS } from './tyreModelCatalog/ikon/winter';
 export { YOKOHAMA_SUMMER_TYRE_MODELS } from './tyreModelCatalog/yokohama/summer';
 export { YOKOHAMA_WINTER_TYRE_MODELS } from './tyreModelCatalog/yokohama/winter';
+export { PIRELLI_SUMMER_TYRE_MODELS } from './tyreModelCatalog/pirelli/summer';
+export { PIRELLI_WINTER_TYRE_MODELS } from './tyreModelCatalog/pirelli/winter';
 
 const emptyModel = () => ({ key: null, display: null, known: false });
 
@@ -27,6 +31,10 @@ const BRAND_TYRE_CATALOGS = {
   Yokohama: {
     summer: YOKOHAMA_SUMMER_TYRE_MODELS,
     winter: YOKOHAMA_WINTER_TYRE_MODELS,
+  },
+  Pirelli: {
+    summer: PIRELLI_SUMMER_TYRE_MODELS,
+    winter: PIRELLI_WINTER_TYRE_MODELS,
   },
 };
 

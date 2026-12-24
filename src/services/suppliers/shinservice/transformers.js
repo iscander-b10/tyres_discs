@@ -2,6 +2,7 @@ import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTrans
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { normalizeModelText } from '../shared/deriveModel';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
+import { stripRunflatMarkersFromModelText } from '../shared/runflatFromSupplierText';
 
 export const transformTyres = (rawData, storeId) => {
   if (!rawData.tyre || !Array.isArray(rawData.tyre)) {
@@ -16,7 +17,12 @@ export const transformTyres = (rawData, storeId) => {
     }
 
     const brand = resolveCanonicalBrand(tyre.brand).display;
-    const model = resolveCanonicalTyreModel(normalizeModelText(tyre.model), {
+    const runflat = tyre.runflat === true;
+    let modelText = normalizeModelText(tyre.model);
+    if (runflat) {
+      modelText = stripRunflatMarkersFromModelText(modelText);
+    }
+    const model = resolveCanonicalTyreModel(modelText, {
       brand,
       season: tyre.season,
     }).display;

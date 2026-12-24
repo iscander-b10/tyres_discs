@@ -153,7 +153,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 В строку пишется:
 
 - `brand` — `display` из `resolveCanonicalBrand`;
-- `model` — `display` из `resolveCanonicalTyreModel(model, { brand: уже канонический, season })` для брендов со справочником (Ikon, Yokohama, …);
+- `model` — `display` из `resolveCanonicalTyreModel(model, { brand: уже канонический, season })` для брендов со справочником (Ikon, Yokohama, Pirelli, …);
 - `loadIndex` и `speedIndex` — уже лежащие поля, иначе один разбор хвоста сырого title через `resolveCatalogLoadIndex` / `resolveCatalogSpeedIndex`. Если черновик заканчивается словом «год», разбор смотрит на индекс перед этим словом;
 - `title` — `{brand} {model} {нагрузка}{скорость}` без пробела между индексами: `Ikon Character Eco 88H`. Пустой индекс в хвост не подставляется. Если черновик заканчивается словом «год», оно остаётся последним: `Yokohama V105T 105T год`. По этому слову в имени видно, что резина старая. Индекс читается с токена перед «год», буква скорости и нагрузка не теряются.
 
@@ -190,7 +190,8 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 
 1. Проверить `rawData.tyre`.
 2. Нормализовать diameter: начальную `r` в `R`, конечную `c` в `C`.
-3. Trim модели через `normalizeModelText`.
+3. Trim модели через `normalizeModelText`; при `runflat === true` маркеры
+   RunFlat/RF в `model` снимаются до `resolveCanonicalTyreModel`.
 4. Собрать черновик title из brand/model/load/speed и `sizeTitle`. Итоговое имя запишет `finalizeTyreIdentity`.
 5. Рассчитать brand margin и selling price.
 6. Выбрать остаток `amountDetailed[0]?.total ?? amountTotal`.
@@ -214,7 +215,7 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - из названия убирает размер, «шип.», «без шипа», «нешипуемая», «б/к», «кам.» и повтор бренда;
 - код из поля `Модель` не режется, даже если он похож на индекс (`V107`, `V105S`, `AE51H`, `H750A`, `TS 830P`). По сверке прайса такой хвост не является индексом: индекс — отдельный токен `Наименование`;
 - индекс — последний токен вида `91H`, `104Q`, `118/115Q` в `Наименование`. Метки после него (`RF`, `XL`, `Белая надпись`, `8PR`, `EC`) его не закрывают. Слово «год» индексом не считается и остаётся в конце имени. `Т` → `T`, `Н` → `H`. Отдельных полей `loadIndex` / `speedIndex` transform не пишет: их снимает `finalizeTyreIdentity` с хвоста title, глядя на токен перед «год». Если в строке нет такого токена, индекс пустой, вторая цифра или буква не дописывается;
-- в карточку берётся очищенное `Модель`. `Наименование` подставляет модель только когда поле пустое: более длинный хвост (страна, `б/к`, OE, размер) к коду не приклеивается. Отдельный `RF` в конце модели снимается, `RF10` / `RF11` остаются; флаг `runflat` считается по сырым полям;
+- в карточку берётся очищенное `Модель`. `Наименование` подставляет модель только когда поле пустое: более длинный хвост (страна, `б/к`, OE, размер) к коду не приклеивается. Маркеры runflat в тексте модели (`RUNFLAT`, `Run Flat`, токен `RF`) снимает `stripRunflatMarkersFromModelText` до канона; `RF10` / `RF11` остаются; флаг `runflat` считается по сырым полям;
 - бренд шин и дисков берёт из общего канона;
 - слово «год» из `Наименование` остаётся в имени каталога после бренда, модели и индекса (`Hankook H750A 108V год`). Размер в это имя не входит;
 - декодирует базовые HTML entities у дисков;
@@ -236,7 +237,8 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 - бренд шин и дисков проходит через общий канон;
 - `rest_krd` понимает number, numeric string и «более N»;
 - diameter шин очищает от `Z`, а ведущий дефис заменяет на `R`;
-- runflat определяется по вхождению `ДА`;
+- runflat определяется по вхождению `ДА`; при `runflat === true` маркеры
+  RunFlat/RF в `model` снимаются до канона;
 - для дисков собирает цвет из `color` и `rim_base_color`;
 - selling price дисков — `calculateSellingPrice(price_krd, discMargin)` профиля магазина (Иванор: 20).
 
@@ -259,7 +261,9 @@ transformDiscs(rawData: unknown, storeId?: string): DiscItem[]
 или inferred по stamped-brand set.
 
 - `runflat`: `Run Flat` / `RunFlat` в колонках `Модель` или `Номенклатура`
-  (не в `Описание`; `FR` — фрикционная, не runflat); иначе `false`.
+  (не в `Описание`; `FR` — фрикционная, не runflat); иначе `false`. Если
+  `runflat === true`, из колонки `Модель` те же маркеры снимаются до
+  `resolveCanonicalTyreModel` (`stripRunflatMarkersFromModelText`).
 
 Строка с другой группой или без `Код` по-прежнему не наша: в категорию не
 попадает и пропуском не считается.
@@ -295,7 +299,8 @@ timeout и битый xlsx по-прежнему отказ поставщика
 - модель шин — как в прайсе после `normalizeModelText` (trim и пробелы), регистр не меняется; как у дисков Вершины;
 - `commercial === 'Да'` добавляет `C` к diameter;
 - остатки двух складов складываются;
-- runflat определяется по `ДА`;
+- runflat определяется по `ДА`; при `runflat === true` маркеры в `model`
+  снимаются до канона;
 - в черновик title индекс из `load_speed_index` без суффикса `XL`, либо из
   `load_index` + буква `speed_index` (у Вершины в speed_index часто `Y XL`);
 - тип диска приводится к `Литой` / `Штампованный`; бренд — через общий канон.
@@ -348,14 +353,49 @@ API: `src/services/suppliers/shared/modelCanonical.js`. Данные по пап
 `src/services/suppliers/shared/tyreModelCatalog/<brand>/summer.js` и
 `winter.js` (`README.md` в той же папке).
 
-Сейчас подключены **Ikon** (`IKON_SUMMER_TYRE_MODELS`, `IKON_WINTER_TYRE_MODELS`)
-и **Yokohama** (`YOKOHAMA_SUMMER_TYRE_MODELS`, `YOKOHAMA_WINTER_TYRE_MODELS`).
+Сейчас подключены **Ikon** (`IKON_SUMMER_TYRE_MODELS`, `IKON_WINTER_TYRE_MODELS`),
+**Yokohama** (`YOKOHAMA_SUMMER_TYRE_MODELS`, `YOKOHAMA_WINTER_TYRE_MODELS`)
+и **Pirelli** (`PIRELLI_SUMMER_TYRE_MODELS`; зимний справочник пока пустой).
 У записи `key`, `display` (в `item.model` и `title`) и `aliases` (сырые строки
 после transform, если не совпадают с `display` по lower-case). Сравнение: trim,
 один пробел, без регистра. Отдельные карточки, например `Autograph Eco C3` и
 `Autograph Eco C3 (2023-2024)`, не сливаются; у Yokohama отдельно
 `BluEarth E70N` и `dB E70N`, `iceGUARD IG50` и `iceGUARD IG50 PLUS`,
 `iceGUARD G075` / `IceGUARD G075 SUV` / `iceGUARD G075 (2016-2020)`.
+У Pirelli летом `Cinturato P1 Verde`, `P1cintVerde` и `CINTURATO P1 VERDE`
+пишутся как `Cinturato P1`. `P7cint` → `Cinturato P7`. `Cinturato P7 NEW`,
+`P7C2cint`, `Cinturato P7 (P7C2)` и `CINTURATO-P7 (P7C2)` →
+`Cinturato P7 New (P7C2)`. `CINTURATO P7 elt` сходится к
+`Cinturato P7 ELT` через регистр. `POWERGY` → `Powergy`. OEM-хвосты Вершины
+`P ZERO (MO)`, `(MOE)`, `(N0)`, `(N1)`, `(RO1)` и `P ZERO ✩` пишутся как
+`P Zero`. `PZ4`, `P-ZERO (PZ4)`, `P-ZERO (PZ4)(KS)` и `P-ZERO (PZ4) elt`
+пишутся как `P Zero (PZ4)`. `P ZERO PZ4 LUXURY SALOON`, `P Zero Luxury Saloon` и
+`P Zero L.S. (Luxury Saloon)` пишутся как `P Zero (PZ4) Luxury Saloon`.
+`P ZERO PZ4 SPORTS CAR` и `P Zero Sports Car` пишутся как
+`P Zero (PZ4) Sports Car`. `PZ4 Noise cancelling system`, `P ZERO ncs`,
+`P-ZERO (PZ4) ncs` и `P-ZERO (PZ4) ncs (KS)` пишутся как
+`P Zero (PZ4) Noise cancelling system`. `P-ZERO (PZ4) (2019)` пишется как
+`P Zero (PZ4) (2019)`. `SCORPION` пишется как `Scorpion` (через регистр; отдельно от `Scorpion Verde`).
+`S-VERD`, `SCORPION VERDE (MO)`,
+`SCORPION VERDE (VOL)` и `SCORPION VERDE s-i` пишутся как
+`Scorpion Verde` (`SCORPION VERDE` сходится к display через регистр).
+`S-A/T +`, `SCORPION All Terrain +`, `SCORPION A/T+` и
+`SCORPION A/T+ (KS)` пишутся как `Scorpion All Terrain Plus`.
+`S-ATR` пишется как `Scorpion ATR` (`SCORPION ATR` сходится к display через регистр).
+`SCORPION MS` пишется как `Scorpion MS` (через регистр).
+`S-VEas`, `SCORPION VERDE ALL SEASON`, `Scorpion Verde All-Season`, `SCORPION VERDE ALL SEASON (KS)` и `(LR)` пишутся как `Scorpion Verde All Season` (отдельно от `Scorpion Verde`).
+`P ZERO ROSSO` пишется как `P Zero Rosso` (через регистр; отдельно от `P Zero` и `P Zero (PZ4)`).
+`CARRIER` пишется как `Carrier` (через регистр).
+`CINTURATO ALL SEASON SF 2` пишется как `Cinturato All Season SF 2` (через регистр; отдельно от `Cinturato P1` / `P7`).
+`S-ZERO` и `S-ZERO (MO1)` пишутся как `Scorpion Zero`; `S-ZERO a` — как `Scorpion Zero Asimmetrico` (`Scorpion Zero Asimmetrico` сходится к display через регистр).
+`Scorpion Zero All-Season` пишется как `Scorpion Zero All Season` (лето и зима; отдельно от `Scorpion Zero` / Asimmetrico).
+`Scorpion Zero All Season Noise cancelling system` — отдельная модель (лето и зима), не сливается с базовой Zero All Season.
+`Cinturato P7`, `Cinturato P7 New (P7C2)` и `Cinturato P7 ELT`
+не сливаются. `P Zero`, `P Zero (PZ4)`, `P Zero (PZ4) Luxury Saloon`,
+`P Zero (PZ4) Sports Car`, `P Zero (PZ4) Noise cancelling system`
+и `P Zero (PZ4) (2019)` не сливаются.
+Карточки с другим размером или индексом не сливаются: ключ группы читает
+уже записанные `model` и индексы.
 
 ```js
 resolveCanonicalTyreModel(rawModel, { brand, season? }): { key, display, known }

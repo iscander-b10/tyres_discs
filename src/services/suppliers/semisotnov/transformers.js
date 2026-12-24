@@ -1,7 +1,10 @@
 import { calculateSellingPrice, getDiscMargin, getMargin } from '../../dataTransformers';
 import { resolveCanonicalBrand } from '../shared/brandCanonical';
 import { resolveCanonicalTyreModel } from '../shared/modelCanonical';
-import { runflatFromSemisotnovTyreRow } from '../shared/runflatFromSupplierText';
+import {
+  runflatFromSemisotnovTyreRow,
+  stripRunflatMarkersFromModelText,
+} from '../shared/runflatFromSupplierText';
 import { normalizeModelText } from '../shared/deriveModel';
 
 /** Metric + flotation sizes: 205/55R16, 175/80-16, 31x10.5R15, 31*10.5-15. */
@@ -90,9 +93,7 @@ const cleanTyreModelCandidate = (text, brand) => {
     )
     .trim();
   rest = rest.replace(/(?:^|\s)кам\.$/iu, '').trim();
-  // RF — метка runflat, не часть кода (V105S RF). RF11 / RF10 не трогаем.
-  rest = rest.replace(/(?:^|\s)RF$/i, '').trim();
-  rest = rest.replace(/\s+/g, ' ').trim();
+  rest = stripRunflatMarkersFromModelText(rest);
   return normalizeModelText(rest);
 };
 

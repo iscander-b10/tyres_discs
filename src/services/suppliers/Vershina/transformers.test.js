@@ -64,7 +64,7 @@ describe('transformTyres (Вершина)', () => {
     expect(finalized.speedIndex).toBe('Y');
   });
 
-  test('модель шины: регистр из прайса не ломается (коды Yokohama)', () => {
+  test('модель Yokohama: код из прайса проходит через канон лета', () => {
     const [v105s, ae51] = transformTyres(
       {
         data: {
@@ -88,7 +88,7 @@ describe('transformTyres (Вершина)', () => {
       'ElistaIvanor'
     );
 
-    expect(v105s.model).toBe('V105S');
-    expect(ae51.model).toBe('AE51');
+    expect(v105s.model).toBe('Advan Sport V105S');
+    expect(ae51.model).toBe('BluEarth AE51');
   });
 });
