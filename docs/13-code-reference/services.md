@@ -145,8 +145,8 @@ Re-export schema, filters, validation + **default** `catalogIdbSession`.
 | --- | --- | --- |
 | `*/transformers.js` | `transformTyres/Discs` | Raw → unified model. Cloud `transforms.js` их реэкспортирует |
 | `shared/brandCanonical.js` | `resolveCanonicalBrand`, `collectUnknownBrands`, `BRAND_CANON` | Канон бренда для `item.brand` и `getMargin` |
-| `shared/modelCanonical.js` | `resolveCanonicalTyreModel`, `collectUnknownTyreModels`, реэкспорт справочников | Канон `item.model` шин (Ikon, Yokohama, Pirelli, Formula, …) |
-| `shared/tyreModelCatalog/` | `ikon/summer|winter.js`, `yokohama/summer|winter.js`, `pirelli/summer|winter.js`, `aliasIndex.js` | Данные канона модели по бренду и сезону |
+| `shared/modelCanonical.js` | `resolveCanonicalTyreModel`, `collectUnknownTyreModels`, реэкспорт справочников | Канон `item.model` шин (Ikon, Yokohama, Pirelli, Formula, Gislaved, …) |
+| `shared/tyreModelCatalog/` | `ikon/summer|winter.js`, `yokohama/summer|winter.js`, `pirelli/summer|winter.js`, `gislaved/summer|winter.js`, `aliasIndex.js` | Данные канона модели по бренду и сезону |
 | `shared/finalizeTyreIdentity.js` | `finalizeTyreIdentity` | Единственная запись `brand`, `model`, `title`, `loadIndex`, `speedIndex` шины. Вызов: `loadSupplierData` и `normalizeTire` |
 | `shared/runflatFromSupplierText.js` | `applyRunflatToModelText`, `modelTextContainsRunflatMarker`, `runflatFromShinaSuTyreRow`, `runflatFromSemisotnovTyreRow`, `stripRunflatMarkersFromModelText` | `runflat` из колонки и текста модели; срез Run Flat/RF до канона |
 | `shared/deriveModel.js` | `deriveModelFromTitle`, … | Title parsing |

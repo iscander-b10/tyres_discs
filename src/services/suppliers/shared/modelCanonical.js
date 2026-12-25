@@ -14,6 +14,8 @@ import { PIRELLI_SUMMER_TYRE_MODELS } from './tyreModelCatalog/pirelli/summer';
 import { PIRELLI_WINTER_TYRE_MODELS } from './tyreModelCatalog/pirelli/winter';
 import { FORMULA_SUMMER_TYRE_MODELS } from './tyreModelCatalog/formula/summer';
 import { FORMULA_WINTER_TYRE_MODELS } from './tyreModelCatalog/formula/winter';
+import { GISLAVED_SUMMER_TYRE_MODELS } from './tyreModelCatalog/gislaved/summer';
+import { GISLAVED_WINTER_TYRE_MODELS } from './tyreModelCatalog/gislaved/winter';
 
 export { IKON_SUMMER_TYRE_MODELS } from './tyreModelCatalog/ikon/summer';
 export { IKON_WINTER_TYRE_MODELS } from './tyreModelCatalog/ikon/winter';
@@ -23,6 +25,8 @@ export { PIRELLI_SUMMER_TYRE_MODELS } from './tyreModelCatalog/pirelli/summer';
 export { PIRELLI_WINTER_TYRE_MODELS } from './tyreModelCatalog/pirelli/winter';
 export { FORMULA_SUMMER_TYRE_MODELS } from './tyreModelCatalog/formula/summer';
 export { FORMULA_WINTER_TYRE_MODELS } from './tyreModelCatalog/formula/winter';
+export { GISLAVED_SUMMER_TYRE_MODELS } from './tyreModelCatalog/gislaved/summer';
+export { GISLAVED_WINTER_TYRE_MODELS } from './tyreModelCatalog/gislaved/winter';
 
 const emptyModel = () => ({ key: null, display: null, known: false });
 
@@ -43,6 +47,10 @@ const BRAND_TYRE_CATALOGS = {
   Formula: {
     summer: FORMULA_SUMMER_TYRE_MODELS,
     winter: FORMULA_WINTER_TYRE_MODELS,
+  },
+  Gislaved: {
+    summer: GISLAVED_SUMMER_TYRE_MODELS,
+    winter: GISLAVED_WINTER_TYRE_MODELS,
   },
 };
 

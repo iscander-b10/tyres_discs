@@ -7,6 +7,8 @@ import {
   IKON_WINTER_TYRE_MODELS,
   FORMULA_SUMMER_TYRE_MODELS,
   FORMULA_WINTER_TYRE_MODELS,
+  GISLAVED_SUMMER_TYRE_MODELS,
+  GISLAVED_WINTER_TYRE_MODELS,
   PIRELLI_SUMMER_TYRE_MODELS,
   PIRELLI_WINTER_TYRE_MODELS,
   YOKOHAMA_SUMMER_TYRE_MODELS,
@@ -23,6 +25,8 @@ const PIRELLI_SUMMER = { brand: 'Pirelli', season: 's' };
 const PIRELLI_WINTER = { brand: 'Pirelli', season: 'w' };
 const FORMULA_SUMMER = { brand: 'Formula', season: 's' };
 const FORMULA_WINTER = { brand: 'Formula', season: 'w' };
+const GISLAVED_SUMMER = { brand: 'Gislaved', season: 's' };
+const GISLAVED_WINTER = { brand: 'Gislaved', season: 'w' };
 
 describe('resolveCanonicalTyreModel — Ikon', () => {
   test.each([
@@ -279,6 +283,95 @@ describe('resolveCanonicalTyreModel — Formula лето', () => {
         for (const alias of entry.aliases) {
           expect(alias.toLowerCase()).not.toBe(displayFold);
         }
+      }
+    }
+  });
+});
+
+describe('resolveCanonicalTyreModel — Gislaved лето', () => {
+  test.each([
+    ['Active Control', 'Active Control'],
+    ['ActiveControl', 'Active Control'],
+    ['ACTIVECONTROL', 'Active Control'],
+    ['Eco Control', 'Eco Control'],
+    ['EcoControl', 'Eco Control'],
+    ['ECOCONTROL', 'Eco Control'],
+    ['Premium Control', 'Premium Control'],
+    ['PremiumControl', 'Premium Control'],
+    ['PREMIUMCONTROL', 'Premium Control'],
+    ['Terra Control', 'Terra Control'],
+    ['TerraControl', 'Terra Control'],
+    ['TERRACONTROL', 'Terra Control'],
+    ['Terra Control ATR', 'Terra Control ATR'],
+    ['TerraControl ATR', 'Terra Control ATR'],
+    ['TERRACONTROL ATR', 'Terra Control ATR'],
+    ['Ultra Control', 'Ultra Control'],
+    ['UltraControl', 'Ultra Control'],
+    ['ULTRACONTROL', 'Ultra Control'],
+    ['One C', 'One C'],
+    ['ONE C', 'One C'],
+    ['One HT', 'One HT'],
+    ['ONE HT', 'One HT'],
+  ])('%s → %s', (raw, display) => {
+    expect(resolveCanonicalTyreModel(raw, GISLAVED_SUMMER)).toEqual({
+      key: expect.any(String),
+      display,
+      known: true,
+    });
+  });
+
+  test('ключи уникальны; алиас не дублирует display по lower', () => {
+    const keys = GISLAVED_SUMMER_TYRE_MODELS.map((e) => e.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const entry of GISLAVED_SUMMER_TYRE_MODELS) {
+      const displayFold = entry.display.toLowerCase();
+      for (const alias of entry.aliases) {
+        expect(alias.toLowerCase()).not.toBe(displayFold);
+      }
+    }
+  });
+});
+
+describe('resolveCanonicalTyreModel — Gislaved зима', () => {
+  test.each([
+    ['ArcticControl', 'Arctic Control'],
+    ['ARCTICCONTROL', 'Arctic Control'],
+    ['IceControl', 'Ice Control'],
+    ['SpikeControl SUV', 'Spike Control SUV'],
+    ['Nord Frost 200', 'Nord Frost 200'],
+    ['NORD*FROST 200', 'Nord Frost 200'],
+    ['NORD*FROST 200 HD', 'Nord Frost 200'],
+    ['NORD*FROST 200 SUV', 'Nord Frost 200 SUV'],
+    ['Nord Frost VAN', 'Nord Frost VAN'],
+    ['Nord Frost VAN2', 'Nord Frost Van 2'],
+    ['NORD*FROST VAN 2', 'Nord Frost Van 2'],
+    ['SOFT*FROST 200', 'Soft Frost 200'],
+    ['ONE W', 'One W'],
+    ['VANCONTROL ARCTIC', 'VanControl Arctic'],
+    ['VANCONTROL ICE', 'VanControl Ice'],
+  ])('%s → %s', (raw, display) => {
+    expect(resolveCanonicalTyreModel(raw, GISLAVED_WINTER)).toEqual({
+      key: expect.any(String),
+      display,
+      known: true,
+    });
+  });
+
+  test('летний канон Gislaved не срабатывает на зиме', () => {
+    expect(resolveCanonicalTyreModel('EcoControl', GISLAVED_WINTER)).toEqual({
+      key: 'ecocontrol',
+      display: 'EcoControl',
+      known: false,
+    });
+  });
+
+  test('ключи уникальны; алиас не дублирует display по lower', () => {
+    const keys = GISLAVED_WINTER_TYRE_MODELS.map((e) => e.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const entry of GISLAVED_WINTER_TYRE_MODELS) {
+      const displayFold = entry.display.toLowerCase();
+      for (const alias of entry.aliases) {
+        expect(alias.toLowerCase()).not.toBe(displayFold);
       }
     }
   });

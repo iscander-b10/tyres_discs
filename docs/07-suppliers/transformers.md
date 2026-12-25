@@ -370,8 +370,9 @@ API: `src/services/suppliers/shared/modelCanonical.js`. Данные по пап
 
 Сейчас подключены **Ikon** (`IKON_SUMMER_TYRE_MODELS`, `IKON_WINTER_TYRE_MODELS`),
 **Yokohama** (`YOKOHAMA_SUMMER_TYRE_MODELS`, `YOKOHAMA_WINTER_TYRE_MODELS`),
-**Pirelli** (`PIRELLI_SUMMER_TYRE_MODELS`, `PIRELLI_WINTER_TYRE_MODELS`) и
-**Formula** (`FORMULA_SUMMER_TYRE_MODELS`, `FORMULA_WINTER_TYRE_MODELS`).
+**Pirelli** (`PIRELLI_SUMMER_TYRE_MODELS`, `PIRELLI_WINTER_TYRE_MODELS`),
+**Formula** (`FORMULA_SUMMER_TYRE_MODELS`, `FORMULA_WINTER_TYRE_MODELS`) и
+**Gislaved** (`GISLAVED_SUMMER_TYRE_MODELS`, `GISLAVED_WINTER_TYRE_MODELS`).
 У записи `key`, `display` (в `item.model` и `title`) и `aliases` (сырые строки
 после transform, если не совпадают с `display` по lower-case). Сравнение: trim,
 один пробел, без регистра. Отдельные карточки, например `Autograph Eco C3` и
@@ -381,6 +382,13 @@ API: `src/services/suppliers/shared/modelCanonical.js`. Данные по пап
 `Ice` и `Ice FR` (`ICE FRICTION`, `Ice Friction нешип` → `Ice FR`;
 `ICE` сходится к `Ice` через регистр), `Ice FR (2024-2025)` и
 `For Winter (2022)` (`FOR WINTER`, `Winter` из прайсов → display с годом).
+У Gislaved летом восемь модельных линеек Control / One: `ActiveControl`,
+`ACTIVECONTROL` и `Active Control` → `Active Control`; аналогично Eco, Premium,
+Terra, Terra ATR и Ultra; `ONE C` / `ONE HT` сходятся к `One C` / `One HT`
+через регистр. Зимой линейки Control, Nord/Soft Frost, One W и VanControl;
+`NORD*FROST 200` и `NORD*FROST 200 HD` (Вершина) → `Nord Frost 200`;
+`NORD*FROST 200 SUV` → `Nord Frost 200 SUV`; варианты Van 2 и `SOFT*FROST`
+из прайсов — по aliases в `gislaved/winter.js`.
 У Yokohama отдельно
 `BluEarth E70N` и `dB E70N`, `iceGUARD IG50` и `iceGUARD IG50 PLUS`,
 `iceGUARD G075` / `IceGUARD G075 SUV` / `iceGUARD G075 (2016-2020)`.
